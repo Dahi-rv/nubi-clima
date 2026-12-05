@@ -375,13 +375,13 @@ input { font: inherit; }
     radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--pink) 20%, transparent), transparent 45%),
     var(--surface);
 }
-.company { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
-.company button {
+.company, .pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.company button, .pick button {
   border: 2.5px solid var(--card-border); background: var(--surface); border-radius: 999px;
   padding: 10px 8px; font-weight: 800; white-space: nowrap; box-shadow: var(--hard-sm);
 }
-.company button:hover { transform: translate(-2px, -2px); }
-.company button[aria-checked="true"] {
+.company button:hover, .pick button:hover { transform: translate(-2px, -2px); }
+.company button[aria-checked="true"], .pick button[aria-checked="true"] {
   color: #1d1126; border-color: #1d1126; background: var(--pink);
   transform: rotate(-2deg);
 }
@@ -458,6 +458,65 @@ input { font: inherit; }
 .song-title { font-family: var(--font-display); font-size: 1.2rem; line-height: 1.2; }
 .song-artist { font-family: var(--font-marker); font-size: 1.1rem; color: var(--pink); margin-top: 4px; }
 a.btn-rock, a.btn-ghost { text-decoration: none; }
+
+/* Moneda: ¿necesitas una señal? */
+.coin-card {
+  background: var(--surface);
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--butter) 26%, transparent), transparent 45%),
+    radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--mint) 18%, transparent), transparent 45%),
+    var(--surface);
+}
+.side-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.coin-layout { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 20px; align-items: center; }
+.coin-stage {
+  position: relative; height: 210px; display: flex; align-items: flex-end; justify-content: center;
+  perspective: 700px;
+}
+.coin-nubi .nubi-mini { width: 140px; }
+.coin-jump { position: absolute; top: 4px; left: 50%; margin-left: -38px; }
+.coin-jump.tossing { animation: toss 1.7s cubic-bezier(.3, .7, .4, 1); }
+@keyframes toss {
+  0% { transform: translateY(70px) scale(.7); }
+  45% { transform: translateY(-70px) scale(1.15); }
+  82% { transform: translateY(0) scale(1); }
+  90% { transform: translateY(-8px); }
+  100% { transform: translateY(0); }
+}
+.coin {
+  position: relative; width: 76px; height: 76px; transform-style: preserve-3d;
+  transition: transform 1.7s cubic-bezier(.2, .8, .25, 1);
+}
+.coin-face {
+  position: absolute; inset: 0; border-radius: 50%; display: grid; place-content: center; justify-items: center;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  background: radial-gradient(circle at 35% 30%, #fff6c4, #ffcf33 55%, #d99a00);
+  border: 3px solid #1d1126; box-shadow: inset 0 0 0 5px rgba(255, 255, 255, .35), 3px 3px 0 #1d1126;
+  color: #1d1126;
+}
+.coin-face span { font-size: 1.7rem; line-height: 1; }
+.coin-face small { font-family: var(--font-display); font-size: .5rem; letter-spacing: 1px; margin-top: 2px; }
+.coin-sello {
+  transform: rotateY(180deg);
+  background: radial-gradient(circle at 35% 30%, #ffd6ea, #ff4fa3 60%, #c2186f);
+}
+.coin-result {
+  margin-top: 16px; padding: 16px; border-radius: 18px; text-align: center;
+  background: var(--surface-2); border: 2.5px dashed var(--muted);
+}
+.coin-result.is-yes { border-style: solid; border-color: var(--mint); }
+.coin-result.is-no { border-style: solid; border-color: var(--pink); }
+.coin-msg { display: grid; gap: 6px; justify-items: center; font-weight: 800; }
+.coin-answer {
+  font-family: var(--font-display); font-size: 2.6rem; line-height: 1.1;
+  -webkit-text-stroke: 2px #1d1126; paint-order: stroke fill; text-shadow: 3px 3px 0 #1d1126;
+}
+.is-yes .coin-answer { color: var(--mint); }
+.is-no .coin-answer { color: var(--pink); }
+.coin-answer.idea-anim { animation: stamp-in .5s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes stamp-in { from { opacity: 0; transform: scale(2) rotate(-12deg); } }
+.coin-detail { font-weight: 700; color: var(--muted); line-height: 1.45; }
+#coinFlip:disabled { opacity: .8; cursor: wait; }
 
 /* Cuadro motivacional */
 .modal { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; }
@@ -674,6 +733,10 @@ body.modal-open { overflow: hidden; }
   .modal-nubi .nubi-mini { width: 120px; }
   .modal-card h2 { font-size: 1.45rem; }
   .modal-phrase { font-size: 1.1rem; }
+  .coin-layout { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .coin-stage { order: -1; height: 190px; }
+  .coin-nubi .nubi-mini { width: 120px; }
+  .coin-answer { font-size: 2.1rem; }
   .tattoo-idea { font-size: 1.15rem; }
   .ex-list li { font-size: .86rem; }
 

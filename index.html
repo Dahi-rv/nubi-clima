@@ -16,9 +16,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;600;700;800&family=Permanent+Marker&display=swap" rel="stylesheet">
   <!-- ?v= obliga a los navegadores a descargar la versión nueva tras cada actualización -->
-  <link rel="stylesheet" href="css/styles.css?v=7">
+  <link rel="stylesheet" href="css/styles.css?v=8">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
-  <script src="js/app.js?v=7" defer></script>
+  <script src="js/app.js?v=8" defer></script>
 </head>
 <body>
   <!-- Fondo decorativo -->
@@ -263,6 +263,42 @@
           <p class="fineprint">🔒 Nada de esto se guarda ni se envía: todo pasa solo en tu pantalla.</p>
         </article>
       </div>
+
+      <!-- MONEDA: señal de sí o no -->
+      <article class="card coin-card reveal" id="coinCard">
+        <header class="card-head">
+          <h3>¿Necesitas una señal? 🪙</h3>
+          <p class="muted">Escribe tu duda, elige cara o sello y Nubi lanza la moneda. Si sale lo que elegiste, la señal es <b>SÍ</b>.</p>
+        </header>
+        <div class="coin-layout">
+          <div class="coin-controls">
+            <label class="ex-name">
+              <span>Tu pregunta <small>(opcional)</small></span>
+              <input id="coinQuestion" type="text" maxlength="80" placeholder="Ej. ¿Me corto el fleco?" autocomplete="off">
+            </label>
+            <div class="pick side-pick" role="radiogroup" aria-label="Elige cara o sello">
+              <button type="button" role="radio" aria-checked="false" data-side="cara">😎 Cara</button>
+              <button type="button" role="radio" aria-checked="false" data-side="sello">★ Sello</button>
+            </div>
+            <div class="row-btns">
+              <button class="btn-rock btn-yellow" id="coinFlip" type="button">🪙 Lanzar la moneda</button>
+              <button class="btn-ghost" type="button" data-share="coin">📤 Compartir</button>
+            </div>
+          </div>
+          <div class="coin-stage" aria-hidden="true">
+            <div class="coin-nubi" id="coinNubi"></div>
+            <div class="coin-jump" id="coinJump">
+              <div class="coin" id="coin">
+                <div class="coin-face coin-cara"><span>😎</span><small>CARA</small></div>
+                <div class="coin-face coin-sello"><span>★</span><small>SELLO</small></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="coin-result" id="coinResult" aria-live="polite">
+          <p class="coin-msg" id="coinMsg">Elige cara o sello y lanza la moneda 🤞</p>
+        </div>
+      </article>
 
       <!-- DATOS -->
       <h2 class="zone-title reveal"><span>Los datos</span> 📊⚡</h2>

@@ -852,6 +852,85 @@ function initEx() {
   });
 }
 
+/* ---------- Moneda: ¿necesitas una señal? ---------- */
+const coin = { side: null, rotation: 0, last: null, flipping: false };
+
+// Cara o sello con 50/50 real (usa el generador seguro del navegador si existe)
+function coinToss() {
+  if (window.crypto && window.crypto.getRandomValues) {
+    const a = new Uint8Array(1);
+    window.crypto.getRandomValues(a);
+    return a[0] < 128 ? 'cara' : 'sello';
+  }
+  return Math.random() < .5 ? 'cara' : 'sello';
+}
+
+function pickSide(side) {
+  coin.side = side;
+  document.querySelectorAll('.side-pick button').forEach((b) => {
+    b.setAttribute('aria-checked', String(b.dataset.side === side));
+  });
+}
+
+function flipCoin() {
+  if (coin.flipping) return;
+  if (!coin.side) { toast('Primero elige cara o sello 🪙'); return; }
+  coin.flipping = true;
+  const result = coinToss();
+  const question = $('#coinQuestion').value.trim();
+  const nubi = $('#coinNubi .nubi-mini');
+  const msg = $('#coinMsg');
+  $('#coinResult').className = 'coin-result';
+  msg.textContent = 'Nubi lanza la moneda… 🤞';
+  $('#coinFlip').disabled = true;
+  nubi.classList.remove('happy');
+  nubi.classList.add('thinking');
+
+  // Varias vueltas completas y termina mostrando la cara que salió
+  const base = coin.rotation - (coin.rotation % 360);
+  coin.rotation = base + 360 * 6 + (result === 'sello' ? 180 : 0);
+  $('#coin').style.transform = `rotateY(${coin.rotation}deg)`;
+  restartAnim($('#coinJump'), 'tossing');
+
+  setTimeout(() => {
+    const yes = result === coin.side;
+    coin.last = { question, result, yes };
+    coin.flipping = false;
+    $('#coinFlip').disabled = false;
+    nubi.classList.remove('thinking');
+    restartAnim(nubi, 'happy');
+    $('#coinResult').className = `coin-result ${yes ? 'is-yes' : 'is-no'}`;
+    msg.textContent = '';
+    const big = document.createElement('span');
+    big.className = 'coin-answer';
+    big.textContent = yes ? 'SÍ ✅' : 'NO ❌';
+    const detail = document.createElement('span');
+    detail.className = 'coin-detail';
+    const asked = question ? `«${question}» → ` : '';
+    detail.textContent = `${asked}Elegiste ${coin.side} y salió ${result}. ${yes ? 'El universo dice que sí 🤘✨' : 'La señal es no… mejor otro día 🌙'}`;
+    msg.append(big, detail);
+    restartAnim(big, 'idea-anim');
+    if (yes) burst($('#coinResult'), ['✨', '🤘', '💖', '🪙'], 12);
+  }, reduceMotion ? 50 : 1700);
+}
+
+function initCoin() {
+  // Una Nubi pequeña lanza la moneda
+  const mini = $('#nubi').cloneNode(true);
+  mini.removeAttribute('id');
+  mini.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+  mini.setAttribute('data-mood', 'cloudy');
+  mini.setAttribute('aria-hidden', 'true');
+  mini.classList.add('nubi-mini');
+  $('#coinNubi').appendChild(mini);
+
+  document.querySelectorAll('.side-pick button').forEach((b) => {
+    b.addEventListener('click', () => pickSide(b.dataset.side));
+  });
+  $('#coinFlip').addEventListener('click', flipCoin);
+  $('#coinQuestion').addEventListener('keydown', (e) => { if (e.key === 'Enter') flipCoin(); });
+}
+
 /* ---------- Compartir ---------- */
 function shareMessage(kind) {
   const city = state.current ? state.current.place.name : 'mi ciudad';
@@ -867,6 +946,11 @@ function shareMessage(kind) {
   }
   if (kind === 'song' && state.song) {
     return `Nubi me recomendó "${state.song.item[0]}" de ${state.song.item[1]} para el clima de hoy en ${city} 🎸🤘`;
+  }
+  if (kind === 'coin') {
+    if (!coin.last) return '¿Necesitas una señal? Nubi lanza la moneda por ti 🪙🤘';
+    const q = coin.last.question ? `"${coin.last.question}" ` : '';
+    return `Le pregunté a Nubi ${q}y la moneda dijo: ${coin.last.yes ? 'SÍ ✅' : 'NO ❌'} 🪙🤘 ¿Y tú qué le preguntarías?`;
   }
   if (kind === 'growth') {
     return `Borré a mi ex al 100% y Nubi me dijo: "${$('#exModalPhrase').textContent}" 🤘✨`;
@@ -1235,6 +1319,7 @@ function init() {
   initTattoo();
   initSongs();
   initEx();
+  initCoin();
   initShare();
   initReveal();
   initClickHearts();
