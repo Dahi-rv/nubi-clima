@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <!-- ?v= obliga a los navegadores a descargar la versión nueva tras cada actualización -->
-  <link rel="stylesheet" href="css/styles.css?v=4">
+  <link rel="stylesheet" href="css/styles.css?v=5">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
-  <script src="js/app.js?v=4" defer></script>
+  <script src="js/app.js?v=5" defer></script>
 </head>
 <body>
   <!-- Fondo decorativo -->
@@ -132,6 +132,26 @@
           <article class="ins ins-4"><span class="ins-emoji">🎢</span><p class="ins-label">Amplitud térmica</p><p class="ins-value" id="insAmp">--</p></article>
         </section>
       </div>
+
+      <article class="card plan reveal" id="planCard">
+        <header class="card-head">
+          <h3>¿Qué hacemos hoy? 🎲</h3>
+          <p class="muted" id="planWhy">Nubi te sugiere un plan según el clima</p>
+        </header>
+        <div class="company" role="radiogroup" aria-label="¿Con quién es el plan?">
+          <button type="button" role="radio" aria-checked="false" data-company="solo">💁 Soltero/a</button>
+          <button type="button" role="radio" aria-checked="false" data-company="pareja">💑 En pareja</button>
+          <button type="button" role="radio" aria-checked="true" data-company="amigos">👯 Con amigos</button>
+        </div>
+        <div class="plan-body" id="planBody" aria-live="polite">
+          <span class="plan-emoji" id="planEmoji">🎲</span>
+          <div>
+            <p class="plan-title" id="planTitle">Cargando un plan…</p>
+            <p class="plan-desc" id="planDesc"></p>
+          </div>
+        </div>
+        <button class="plan-roll" id="planRoll" type="button"><span class="dice">🎲</span> Otro plan</button>
+      </article>
 
       <article class="card reveal">
         <header class="card-head">

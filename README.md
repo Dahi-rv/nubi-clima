@@ -13,6 +13,7 @@
 |---|---|
 | 🔍 **Buscador con autocompletado** | Busca cualquier ciudad usando la API de geocodificación de Open-Meteo. |
 | 🌡️ **Clima actual** | Temperatura, sensación térmica, humedad y viento en tiempo real. |
+| 🎲 **¿Qué hacemos hoy?** | Plan sugerido al azar según el clima actual (lluvia, frío, calor, agradable o noche) y la compañía: soltero/a, en pareja o con amigos. |
 | 📊 **Insights automáticos** | Promedio semanal, día más cálido, día más lluvioso y amplitud térmica, calculados en el navegador. |
 | 📈 **Gráfico de 24 horas** | Temperatura (línea) y probabilidad de lluvia (barras) combinadas en dos ejes. |
 | 🎢 **Rango de temperatura** | Barras flotantes con la mínima y la máxima de cada día. |

@@ -38,12 +38,124 @@ const MOUTHS = {
   stormy: 'M111 128 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0',
 };
 
+/* ---------- Planes sugeridos según clima y compañía ---------- */
+// Cada plan: [emoji, título, descripción]
+const PLANS = {
+  lluvia: {
+    solo: [
+      ['📚', 'Maratón de lectura', 'Elige ese libro pendiente, prepara un chocolate caliente y lee con el sonido de la lluvia.'],
+      ['🎬', 'Cine en casa', 'Arma una lista de 3 películas cómodas, haz crispetas y ponte la cobija más suave.'],
+      ['🎨', 'Tarde creativa', 'Dibuja, pinta o haz un collage con revistas viejas. ¡Nadie tiene que verlo!'],
+      ['💻', 'Aprende algo nuevo', 'Sigue un tutorial corto: un idioma, programación o fotografía con el celular.'],
+    ],
+    pareja: [
+      ['🍝', 'Cocinen algo nuevo', 'Escojan una receta que nunca hayan hecho y cocínenla juntos con música de fondo.'],
+      ['🛋️', 'Fuerte de cobijas', 'Armen un fuerte en la sala, lleven snacks y vean una película dentro.'],
+      ['🧩', 'Rompecabezas y playlist', 'Un rompecabezas, una playlist hecha entre los dos y algo calientito para tomar.'],
+      ['☕', 'Café nuevo con paraguas', 'Salgan con un solo paraguas a un café que no conozcan.'],
+    ],
+    amigos: [
+      ['🎲', 'Noche de juegos de mesa', 'Cartas, parqués o el juego que tengan: el que pierda lava la loza.'],
+      ['🎤', 'Karaoke en casa', 'Busquen pistas de karaoke y armen un concurso con jurado y todo.'],
+      ['🍕', 'Pizza casera', 'Cada quien prepara su pizza con toppings locos y votan por la mejor.'],
+      ['🎮', 'Torneo de videojuegos', 'Armen llaves de eliminación y premien al campeón con un postre.'],
+    ],
+  },
+  frio: {
+    solo: [
+      ['🧣', 'Caminata abrigada', 'Ponte tu abrigo favorito, compra un café para llevar y camina sin prisa.'],
+      ['🍲', 'Sopa casera', 'Prepara una sopa reconfortante desde cero. ¡Plan y almuerzo resueltos!'],
+      ['🏛️', 'Museo o biblioteca', 'Visita un museo o biblioteca de tu ciudad: calientito y lleno de ideas.'],
+      ['📓', 'Té y journaling', 'Prepara un té y escribe tus metas del mes o algo bonito que te pasó.'],
+    ],
+    pareja: [
+      ['🌄', 'Mirador con bebida caliente', 'Suban a un mirador con un termo de chocolate o tinto y disfruten la vista.'],
+      ['🧀', 'Chocolate con queso', 'Busquen el mejor chocolate con queso de la zona y califíquenlo del 1 al 10.'],
+      ['🧺', 'Mercado o feria artesanal', 'Recorran un mercado local y regálense algo pequeño el uno al otro.'],
+      ['📸', 'Sesión de fotos abrigados', 'Bufandas, gorros y luz de la tarde: hagan fotos para el recuerdo.'],
+    ],
+    amigos: [
+      ['🥣', 'Noche de sopas', 'Cada quien trae una sopa o un pan diferente y hacen una cata.'],
+      ['🔥', 'Fogata o asado', 'Si se puede, hagan una fogata con malvaviscos y cuenten historias.'],
+      ['🎳', 'Bolos', 'Una tarde de bolos bajo techo: el que gane escoge la comida.'],
+      ['🔐', 'Escape room', 'Pongan a prueba el trabajo en equipo en un escape room.'],
+    ],
+  },
+  calor: {
+    solo: [
+      ['🏊', 'Piscina o río', 'Busca una piscina o un charco seguro y date un buen chapuzón.'],
+      ['🍦', 'Ruta del helado', 'Prueba un sabor de helado que nunca hayas probado y cómelo a la sombra.'],
+      ['🚲', 'Bici temprano', 'Sal a montar bici temprano, antes de que el sol pegue fuerte.'],
+      ['🌴', 'Hamaca y podcast', 'Busca una hamaca o una sombra rica y escucha un podcast nuevo.'],
+    ],
+    pareja: [
+      ['🧺', 'Picnic a la sombra', 'Frutas frías, limonada y un árbol grande: picnic perfecto.'],
+      ['🌅', 'Atardecer con limonada', 'Esperen el atardecer en un lugar abierto con una limonada de coco.'],
+      ['🍧', 'Cita de raspados', 'Busquen el mejor raspado o salpicón de la ciudad.'],
+      ['🏞️', 'Paseo al río', 'Escápense a un río o quebrada cercana y lleven almuerzo.'],
+    ],
+    amigos: [
+      ['🍲', 'Paseo de olla', 'Organicen un paseo de olla al río: cada quien lleva algo.'],
+      ['💦', 'Guerra de agua', 'Pistolas de agua y globos: gana el que quede más seco.'],
+      ['🏐', 'Vóley en la piscina', 'Piscina, balón y música: el plan clásico que nunca falla.'],
+      ['🍉', 'Tarde de patilla y juegos', 'Patilla fría, parque y juegos como el ponchado o el fútbol.'],
+    ],
+  },
+  agradable: {
+    solo: [
+      ['🥾', 'Caminata a un mirador', 'Elige un sendero o mirador cercano y disfruta el aire libre.'],
+      ['📷', 'Fotos urbanas', 'Sal a fotografiar colores, puertas o grafitis de tu ciudad.'],
+      ['☕', 'Café al aire libre', 'Busca una terraza, pide tu bebida favorita y lee un rato.'],
+      ['🚴', 'Ruta en bici', 'Arma una ruta en bici por un barrio que no conozcas.'],
+    ],
+    pareja: [
+      ['🧺', 'Picnic en el parque', 'Lleven una manta, snacks y un juego de cartas.'],
+      ['🗺️', 'Exploren un barrio nuevo', 'Caminen por un barrio que no conozcan y prueben algo típico.'],
+      ['🌻', 'Jardín botánico', 'Visiten un jardín botánico o vivero y escojan una planta juntos.'],
+      ['🛍️', 'Mercado de pulgas', 'Busquen tesoros en un mercado de pulgas con un presupuesto pequeño.'],
+    ],
+    amigos: [
+      ['⚽', 'Partido en el parque', 'Fútbol, vóley o ultimate: armen equipos y a sudar.'],
+      ['🌮', 'Ruta de comida callejera', 'Cada quien escoge una parada y califican todo al final.'],
+      ['🥾', 'Senderismo', 'Escojan un sendero fácil, lleven agua y celebren arriba con fotos.'],
+      ['🧺', 'Picnic colaborativo', 'Cada quien lleva un plato y una canción para la playlist.'],
+    ],
+  },
+  noche: {
+    solo: [
+      ['✨', 'Mirar estrellas', 'Busca un lugar oscuro y seguro y usa una app para reconocer constelaciones.'],
+      ['🧖', 'Noche de autocuidado', 'Skincare, ducha larga y tu serie favorita. Te lo mereces.'],
+      ['📝', 'Tres cosas buenas', 'Escribe tres cosas buenas que te pasaron hoy y una meta para mañana.'],
+      ['🎧', 'Playlist nueva', 'Arma una playlist con canciones que te recuerden momentos felices.'],
+    ],
+    pareja: [
+      ['🕯️', 'Cena con velas', 'Cocinen algo sencillo, apaguen las luces y prendan unas velas.'],
+      ['🌙', 'Mirar la luna', 'Salgan a ver la luna y las estrellas con una bebida caliente.'],
+      ['🍰', 'Postre en un lugar nuevo', 'Busquen una pastelería o heladería que no conozcan.'],
+      ['💬', 'Preguntas profundas', 'Túrnense haciéndose preguntas que nunca se hayan hecho.'],
+    ],
+    amigos: [
+      ['👻', 'Películas de terror', 'Apaguen la luz y vean una de terror: el que grite paga las crispetas.'],
+      ['🃏', 'Noche de cartas', 'UNO, póker de mentiritas o el juego que todos amen.'],
+      ['🍔', 'Cena compartida', 'Hagan hamburguesas caseras y que cada quien arme la suya.'],
+      ['🔥', 'Historias alrededor de una vela', 'Luz tenue y historias de miedo o de anécdotas vergonzosas.'],
+    ],
+  },
+};
+const PLAN_REASONS = {
+  lluvia: 'está lloviendo', frio: 'hace frío', calor: 'hace calor',
+  agradable: 'el clima está agradable', noche: 'ya es de noche',
+};
+const COMPANIES = ['solo', 'pareja', 'amigos'];
+
 /* ---------- Estado ---------- */
 const state = {
   unit: 'C',
   current: null,   // { place, data }
   compare: [],     // [{ place, data }]
   charts: {},
+  company: 'amigos', // solo | pareja | amigos
+  plan: null,        // { key, item }
 };
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -147,6 +259,7 @@ function nubiSays(current, daily) {
 function renderAll() {
   if (!state.current) return;
   renderCurrent();
+  renderPlan(false);
   renderInsights();
   renderDays();
   renderCharts();
@@ -332,6 +445,68 @@ function renderCharts() {
         tooltip: Object.assign({}, tooltip, { callbacks: { label: (c) => `${c.label}: ${c.raw} día${c.raw === 1 ? '' : 's'}` } }),
       },
     },
+  });
+}
+
+/* ---------- Plan sugerido ---------- */
+// Clasifica el clima actual en un tipo de plan
+function planBucket(current) {
+  const w = weatherInfo(current.weather_code, current.is_day);
+  const t = current.temperature_2m;
+  if (w.mood === 'rainy' || w.mood === 'stormy') return 'lluvia';
+  if (w.mood === 'snowy' || t <= 12) return 'frio';
+  if (!current.is_day) return 'noche';
+  if (t >= 27) return 'calor';
+  return 'agradable';
+}
+
+// force = true siempre sortea otro plan; si no, solo cambia cuando cambia la ciudad, el clima o la compañía
+function renderPlan(force) {
+  if (!state.current) return;
+  const { place, data } = state.current;
+  const bucket = planBucket(data.current);
+  const key = `${place.id}|${bucket}|${state.company}`;
+  const list = PLANS[bucket][state.company];
+
+  $('#planWhy').textContent = `En ${place.name} ${PLAN_REASONS[bucket]} (${fmtT(data.current.temperature_2m)}), así que Nubi sugiere…`;
+  document.querySelectorAll('.company button').forEach((b) => {
+    b.setAttribute('aria-checked', String(b.dataset.company === state.company));
+  });
+
+  if (!force && state.plan && state.plan.key === key) return;
+
+  // Sorteo sin repetir el plan anterior
+  const prev = state.plan && state.plan.key === key ? state.plan.item : null;
+  const options = list.filter((p) => p !== prev);
+  const item = options[Math.floor(Math.random() * options.length)];
+  state.plan = { key, item };
+
+  $('#planEmoji').textContent = item[0];
+  $('#planTitle').textContent = item[1];
+  $('#planDesc').textContent = item[2];
+  const body = $('#planBody');
+  body.classList.remove('plan-anim');
+  void body.offsetWidth; // reinicia la animación
+  body.classList.add('plan-anim');
+}
+
+function initPlan() {
+  const saved = storage.get('nubi-company', 'amigos');
+  state.company = COMPANIES.includes(saved) ? saved : 'amigos';
+  document.querySelectorAll('.company button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.company = btn.dataset.company;
+      storage.set('nubi-company', state.company);
+      renderPlan(true);
+    });
+  });
+  $('#planRoll').addEventListener('click', () => {
+    if (!state.current) { toast('Primero busca una ciudad 🔍'); return; }
+    const dice = $('#planRoll .dice');
+    dice.classList.remove('rolling');
+    void dice.offsetWidth;
+    dice.classList.add('rolling');
+    renderPlan(true);
   });
 }
 
@@ -649,6 +824,7 @@ function init() {
   initTheme();
   initUnits();
   initSearch();
+  initPlan();
   initReveal();
   initClickHearts();
   ensureCharts();
