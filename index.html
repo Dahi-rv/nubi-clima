@@ -4,15 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nubi Clima · Dahi-rv</title>
-  <meta name="description" content="Proyecto de datos de Dahi-rv: explora el clima de cualquier ciudad con gráficos interactivos y datos en vivo de Open-Meteo.">
+  <meta name="description" content="Clima en vivo con actitud: datos de cualquier ciudad, planes sugeridos, tattoo check y borrador de ex. Un proyecto de datos de Dahi-rv.">
+  <meta name="theme-color" content="#ff4fa3">
+  <!-- Vista previa al compartir el enlace en redes y chats -->
+  <meta property="og:title" content="Nubi Clima 🤘☁️ · Dahi-rv">
+  <meta property="og:description" content="¿Hoy es buen día para tatuarse? ¿Qué plan hacemos? ¿Borramos al ex? Nubi lo decide según el clima de tu ciudad.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;600;700;800&family=Permanent+Marker&display=swap" rel="stylesheet">
   <!-- ?v= obliga a los navegadores a descargar la versión nueva tras cada actualización -->
-  <link rel="stylesheet" href="css/styles.css?v=5">
+  <link rel="stylesheet" href="css/styles.css?v=6">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
-  <script src="js/app.js?v=5" defer></script>
+  <script src="js/app.js?v=6" defer></script>
 </head>
 <body>
   <!-- Fondo decorativo -->
@@ -20,9 +26,17 @@
     <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
   </div>
 
+  <!-- Cinta animada -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>★ CLIMA EN VIVO ★ PLANES CON ACTITUD ★ TATTOO CHECK ★ BORRA A TU EX ★ DATA + ROCK ★ NUBI TE CUIDA ★&nbsp;</span>
+      <span>★ CLIMA EN VIVO ★ PLANES CON ACTITUD ★ TATTOO CHECK ★ BORRA A TU EX ★ DATA + ROCK ★ NUBI TE CUIDA ★&nbsp;</span>
+    </div>
+  </div>
+
   <div class="wrap">
     <header class="topbar">
-      <a class="logo" href="#" aria-label="Inicio">✿ Dahi-rv</a>
+      <a class="logo" href="#" aria-label="Inicio">★ Dahi-rv</a>
       <div class="actions">
         <button class="pill-btn" id="unitBtn" type="button" aria-label="Cambiar unidad de temperatura">°C</button>
         <button class="icon-btn" id="themeBtn" type="button" aria-label="Cambiar tema">🌙</button>
@@ -34,14 +48,19 @@
 
     <!-- HERO -->
     <section class="hero">
-      <p class="kicker">✨ Proyecto de datos · Clima en vivo ✨</p>
+      <span class="sticker s1" aria-hidden="true">★</span>
+      <span class="sticker s2" aria-hidden="true">⚡</span>
+      <span class="sticker s3" aria-hidden="true">♥</span>
+      <span class="sticker s4" aria-hidden="true">✦</span>
+
+      <p class="kicker">🤘 Datos del clima con actitud 🤘</p>
       <h1 class="title" aria-label="Dahi-rv">
         <span class="wave" style="--i:0">D</span><span class="wave" style="--i:1">a</span><span class="wave" style="--i:2">h</span><span class="wave" style="--i:3">i</span><span class="wave" style="--i:4">-</span><span class="wave" style="--i:5">r</span><span class="wave" style="--i:6">v</span>
       </h1>
-      <p class="subtitle">Bienvenid@ a <b>Nubi Clima</b>, mi laboratorio de datos. Busca cualquier ciudad del mundo y Nubi te cuenta qué dicen los datos 💌</p>
+      <p class="subtitle">Bienvenid@ a <b>Nubi Clima</b>: el clima en vivo de cualquier ciudad, planes para hoy, <b>tattoo check</b> y terapia post-ex. Todo decidido por los datos 💖⚡</p>
 
       <div class="hero-stage">
-        <svg class="nubi" id="nubi" data-mood="sunny" viewBox="0 0 220 200" role="img" aria-label="Nubi, la nube mascota">
+        <svg class="nubi" id="nubi" data-mood="sunny" viewBox="0 0 220 200" role="img" aria-label="Nubi, la nube rockera">
           <g class="fx fx-sun">
             <g class="rays" stroke="var(--butter)" stroke-width="6" stroke-linecap="round">
               <line x1="196" y1="50" x2="204" y2="50"/><line x1="185.5" y1="75.5" x2="191.1" y2="81.1"/>
@@ -49,21 +68,40 @@
               <line x1="134.5" y1="24.5" x2="128.9" y2="18.9"/><line x1="160" y1="14" x2="160" y2="6"/>
               <line x1="185.5" y1="24.5" x2="191.1" y2="18.9"/><line x1="160" y1="86" x2="160" y2="94"/>
             </g>
-            <circle cx="160" cy="50" r="28" fill="var(--butter)"/>
+            <circle cx="160" cy="50" r="28" fill="var(--butter)" stroke="var(--stroke)" stroke-width="3"/>
           </g>
-          <g class="fx fx-bolt"><polygon points="150,140 132,175 146,175 136,198 166,160 151,160 162,140" fill="var(--butter)"/></g>
+          <g class="fx fx-bolt"><polygon points="150,140 132,175 146,175 136,198 166,160 151,160 162,140" fill="var(--butter)" stroke="var(--stroke)" stroke-width="3" stroke-linejoin="round"/></g>
+          <!-- Cresta punk -->
+          <g class="mohawk" fill="var(--pink)" stroke="var(--stroke)" stroke-width="3" stroke-linejoin="round">
+            <polygon points="96,52 102,18 114,46"/>
+            <polygon points="106,44 116,4 128,42"/>
+            <polygon points="120,46 134,16 138,54"/>
+          </g>
           <g class="body">
-            <g fill="var(--cloud)" stroke="var(--line)" stroke-width="3">
+            <!-- Contorno (debajo) y relleno (encima) para que la nube tenga un borde limpio -->
+            <g fill="var(--stroke)" stroke="var(--stroke)" stroke-width="7">
               <circle cx="70" cy="105" r="38"/><circle cx="115" cy="85" r="48"/><circle cx="158" cy="108" r="34"/>
+              <rect x="42" y="100" width="148" height="50" rx="25"/>
             </g>
-            <rect x="42" y="100" width="148" height="50" rx="25" fill="var(--cloud)"/>
+            <g fill="var(--cloud)">
+              <circle cx="70" cy="105" r="38"/><circle cx="115" cy="85" r="48"/><circle cx="158" cy="108" r="34"/>
+              <rect x="42" y="100" width="148" height="50" rx="25"/>
+            </g>
             <g class="eyes" fill="var(--face)">
               <ellipse cx="95" cy="112" rx="6" ry="8"/><ellipse cx="135" cy="112" rx="6" ry="8"/>
               <circle cx="97" cy="109" r="2" fill="#fff"/><circle cx="137" cy="109" r="2" fill="#fff"/>
             </g>
             <circle cx="80" cy="128" r="8" fill="var(--pink)" opacity=".45"/>
             <circle cx="150" cy="128" r="8" fill="var(--pink)" opacity=".45"/>
+            <!-- Tatuaje de estrella en la mejilla -->
+            <polygon points="160,118 162,123 167,123 163,126 165,131 160,128 155,131 157,126 153,123 158,123" fill="var(--lav)"/>
             <path class="mouth" id="nubiMouth" d="M107 126 q8 9 16 0" stroke="var(--face)" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <!-- Gafas de sol cuando hace sol -->
+            <g class="fx fx-shades" fill="#1d1126">
+              <rect x="80" y="102" width="30" height="18" rx="7"/><rect x="120" y="102" width="30" height="18" rx="7"/>
+              <rect x="108" y="107" width="14" height="4" rx="2"/>
+              <rect x="85" y="105" width="9" height="3" rx="1.5" fill="#ff4fa3"/><rect x="125" y="105" width="9" height="3" rx="1.5" fill="#ff4fa3"/>
+            </g>
           </g>
           <g class="fx fx-rain" stroke="var(--sky)" stroke-width="5" stroke-linecap="round">
             <line class="drop" x1="72" y1="160" x2="68" y2="172"/><line class="drop" x1="98" y1="160" x2="94" y2="172"/>
@@ -75,13 +113,13 @@
             <circle class="flake" cx="134" cy="165" r="5"/><circle class="flake" cx="164" cy="165" r="4"/>
           </g>
         </svg>
-        <p class="bubble" id="nubiBubble" aria-live="polite">¡Hola! Soy Nubi ☁️ Estoy buscando datos para ti…</p>
+        <p class="bubble" id="nubiBubble" aria-live="polite">¡Hola! Soy Nubi 🤘☁️ Estoy buscando datos para ti…</p>
       </div>
 
       <form class="search" id="searchForm" autocomplete="off" role="search">
         <label class="sr-only" for="cityInput">Buscar ciudad</label>
         <input id="cityInput" type="search" placeholder="Escribe una ciudad… ej. Tokio" aria-autocomplete="list" aria-controls="suggestions">
-        <button type="submit">Buscar 🔍</button>
+        <button type="submit">Buscar</button>
         <ul class="suggestions" id="suggestions" role="listbox" hidden></ul>
       </form>
       <div class="chips" id="quickChips">
@@ -133,6 +171,9 @@
         </section>
       </div>
 
+      <!-- ZONA SOCIAL -->
+      <h2 class="zone-title reveal"><span>Zona social</span> 🤘💖</h2>
+
       <article class="card plan reveal" id="planCard">
         <header class="card-head">
           <h3>¿Qué hacemos hoy? 🎲</h3>
@@ -150,8 +191,56 @@
             <p class="plan-desc" id="planDesc"></p>
           </div>
         </div>
-        <button class="plan-roll" id="planRoll" type="button"><span class="dice">🎲</span> Otro plan</button>
+        <div class="row-btns">
+          <button class="btn-rock btn-yellow" id="planRoll" type="button"><span class="dice">🎲</span> Otro plan</button>
+          <button class="btn-ghost" type="button" data-share="plan">📤 Compartir</button>
+        </div>
       </article>
+
+      <div class="grid-2">
+        <article class="card tattoo reveal" id="tattooCard">
+          <header class="card-head">
+            <h3>Tattoo check 🖋️</h3>
+            <p class="muted">¿Hoy es buen día para tatuarse? Nubi revisa el clima y decide.</p>
+          </header>
+          <div class="verdict" id="tattooVerdict" aria-live="polite">
+            <span class="stamp" id="tattooStamp">…</span>
+            <p class="verdict-text" id="tattooText">Consultando a las nubes…</p>
+            <p class="idea-label" id="tattooIdeaLabel">Idea random:</p>
+            <p class="tattoo-idea" id="tattooIdea">—</p>
+          </div>
+          <div class="row-btns">
+            <button class="btn-rock" id="tattooRoll" type="button"><span class="dice">🎲</span> Otra idea</button>
+            <button class="btn-ghost" type="button" data-share="tattoo">📤 Compartir</button>
+          </div>
+          <p class="fineprint">Es un juego 😉 Si te tatúas de verdad: estudio con licencia y nada de sol ni piscina las primeras semanas.</p>
+        </article>
+
+        <article class="card ex reveal" id="exCard">
+          <header class="card-head">
+            <h3>Borra a tu ex 🗑️💔</h3>
+            <p class="muted" id="exWhy">Hoy es un buen día para soltar.</p>
+          </header>
+          <label class="ex-name">
+            <span>Nombre de tu ex <small>(opcional)</small></span>
+            <input id="exName" type="text" maxlength="24" placeholder="Ej. Ya-sabes-quién" autocomplete="off" spellcheck="false">
+          </label>
+          <ul class="ex-list" id="exList"></ul>
+          <div class="meter" role="progressbar" aria-label="Nivel de superación" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="exMeter">
+            <div class="meter-bar" id="exBar"></div>
+          </div>
+          <p class="meter-label" id="exLabel">Nivel de superación: 0%</p>
+          <div class="row-btns">
+            <button class="btn-rock" id="exAll" type="button">🔥 Borrar todo</button>
+            <button class="btn-ghost" id="exReset" type="button">↺ Otra vez</button>
+            <button class="btn-ghost" type="button" data-share="ex">📤 Compartir</button>
+          </div>
+          <p class="fineprint">🔒 Nada de esto se guarda ni se envía: todo pasa solo en tu pantalla.</p>
+        </article>
+      </div>
+
+      <!-- DATOS -->
+      <h2 class="zone-title reveal"><span>Los datos</span> 📊⚡</h2>
 
       <article class="card reveal">
         <header class="card-head">
@@ -196,7 +285,7 @@
     </main>
 
     <footer class="footer">
-      <p>Hecho con 💖 por <b>Dahi-rv</b> · HTML, CSS, JavaScript y Chart.js</p>
+      <p>Hecho con 💖 y 🤘 por <b>Dahi-rv</b> · HTML, CSS, JavaScript y Chart.js</p>
       <p class="muted">Datos del clima: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0)</p>
     </footer>
   </div>

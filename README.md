@@ -1,6 +1,6 @@
 # ☁️ Nubi Clima · by Dahi-rv
 
-> Un proyecto de datos con alma *cute*: consulta el clima de cualquier ciudad del mundo y explóralo con gráficos interactivos, insights automáticos y una mascota que reacciona a los datos.
+> Un proyecto de datos con estilo **rockstar + cute** 🤘💖: consulta el clima de cualquier ciudad del mundo, explóralo con gráficos interactivos y deja que los datos decidan tu plan del día, si es buen día para tatuarte… o para borrar a tu ex.
 
 ![HTML](https://img.shields.io/badge/HTML5-ff7eb6?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS](https://img.shields.io/badge/CSS3-9d8cff?style=for-the-badge&logo=css3&logoColor=white)
@@ -14,12 +14,15 @@
 | 🔍 **Buscador con autocompletado** | Busca cualquier ciudad usando la API de geocodificación de Open-Meteo. |
 | 🌡️ **Clima actual** | Temperatura, sensación térmica, humedad y viento en tiempo real. |
 | 🎲 **¿Qué hacemos hoy?** | Plan sugerido al azar según el clima actual (lluvia, frío, calor, agradable o noche) y la compañía: soltero/a, en pareja o con amigos. |
+| 🖋️ **Tattoo check** | Decide si hoy es buen día para tatuarse según el índice UV, la temperatura y las tormentas, y propone una de 60 ideas de tatuaje locas. |
+| 🗑️ **Borra a tu ex** | Lista para "borrar" recuerdos con medidor de superación animado. Nada se guarda ni se envía. |
+| 📤 **Compartir** | Cada resultado se comparte con el menú nativo del celular o se copia para pegarlo en historias y chats. |
 | 📊 **Insights automáticos** | Promedio semanal, día más cálido, día más lluvioso y amplitud térmica, calculados en el navegador. |
 | 📈 **Gráfico de 24 horas** | Temperatura (línea) y probabilidad de lluvia (barras) combinadas en dos ejes. |
 | 🎢 **Rango de temperatura** | Barras flotantes con la mínima y la máxima de cada día. |
 | 🍩 **Mezcla del clima** | Gráfico de dona que agrupa los días de la semana por tipo de clima. |
 | 💞 **Comparador de ciudades** | Compara la temperatura máxima diaria de hasta 4 ciudades. |
-| ☁️ **Nubi, la mascota** | Cambia de expresión según el clima (sol, lluvia, nieve, tormenta) y da consejos. |
+| ☁️ **Nubi, la mascota** | Nube con cresta punk: se pone gafas de sol, llueve, nieva o lanza rayos según el clima, y da consejos. |
 | 🌙 **Modo oscuro y °C/°F** | Se recuerdan tus preferencias en el navegador. |
 
 ## 🧠 Lo que demuestra este proyecto
