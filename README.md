@@ -14,8 +14,9 @@
 | 🔍 **Buscador con autocompletado** | Busca cualquier ciudad usando la API de geocodificación de Open-Meteo. |
 | 🌡️ **Clima actual** | Temperatura, sensación térmica, humedad y viento en tiempo real. |
 | 🎲 **¿Qué hacemos hoy?** | Plan sugerido al azar según el clima actual (lluvia, frío, calor, agradable o noche) y la compañía: soltero/a, en pareja o con amigos. |
-| 🖋️ **Tattoo check** | Decide si hoy es buen día para tatuarse según el índice UV, la temperatura y las tormentas, y propone una de 60 ideas de tatuaje locas. |
-| 🗑️ **Borra a tu ex** | Lista para "borrar" recuerdos con medidor de superación animado. Nada se guarda ni se envía. |
+| 🖋️ **Tattoo check** | *Solo para rockstars*: lanza los dados y descubre una de 60 ideas de tatuaje locas… o el "hoy no te tatúes", que sale más seguido si el UV, el calor o una tormenta no ayudan. |
+| 🎸 **Rockola de Nubi** | Recomienda canciones de rock (clásico y en español) según el clima, con enlaces de búsqueda a Spotify y YouTube. |
+| 🗑️ **Borra a tu ex** | Lista para "borrar" recuerdos con medidor de superación animado. Al terminar, Nubi rockera aparece con frases motivacionales. Nada se guarda ni se envía. |
 | 📤 **Compartir** | Cada resultado se comparte con el menú nativo del celular o se copia para pegarlo en historias y chats. |
 | 📊 **Insights automáticos** | Promedio semanal, día más cálido, día más lluvioso y amplitud térmica, calculados en el navegador. |
 | 📈 **Gráfico de 24 horas** | Temperatura (línea) y probabilidad de lluvia (barras) combinadas en dos ejes. |

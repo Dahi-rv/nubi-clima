@@ -16,9 +16,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;600;700;800&family=Permanent+Marker&display=swap" rel="stylesheet">
   <!-- ?v= obliga a los navegadores a descargar la versión nueva tras cada actualización -->
-  <link rel="stylesheet" href="css/styles.css?v=6">
+  <link rel="stylesheet" href="css/styles.css?v=7">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
-  <script src="js/app.js?v=6" defer></script>
+  <script src="js/app.js?v=7" defer></script>
 </head>
 <body>
   <!-- Fondo decorativo -->
@@ -198,23 +198,48 @@
       </article>
 
       <div class="grid-2">
+        <div class="stack">
         <article class="card tattoo reveal" id="tattooCard">
           <header class="card-head">
             <h3>Tattoo check 🖋️</h3>
-            <p class="muted">¿Hoy es buen día para tatuarse? Nubi revisa el clima y decide.</p>
+            <p class="muted">¿Hoy toca tattoo? Lanza los dados y deja que el destino decida.</p>
           </header>
           <div class="verdict" id="tattooVerdict" aria-live="polite">
-            <span class="stamp" id="tattooStamp">…</span>
-            <p class="verdict-text" id="tattooText">Consultando a las nubes…</p>
-            <p class="idea-label" id="tattooIdeaLabel">Idea random:</p>
-            <p class="tattoo-idea" id="tattooIdea">—</p>
+            <span class="stamp">SOLO PARA ROCKSTARS 🤘</span>
+            <p class="verdict-text" id="tattooText">Pulsa los dados 🎲 para descubrir tu tattoo de hoy.</p>
+            <div class="tattoo-result" id="tattooResult" hidden>
+              <p class="idea-label" id="tattooIdeaLabel">Tu tattoo de hoy:</p>
+              <p class="tattoo-idea" id="tattooIdea"></p>
+            </div>
+            <p class="tattoo-tip" id="tattooTip"></p>
           </div>
           <div class="row-btns">
-            <button class="btn-rock" id="tattooRoll" type="button"><span class="dice">🎲</span> Otra idea</button>
+            <button class="btn-rock" id="tattooRoll" type="button"><span class="dice">🎲</span> Lanzar los dados</button>
             <button class="btn-ghost" type="button" data-share="tattoo">📤 Compartir</button>
           </div>
           <p class="fineprint">Es un juego 😉 Si te tatúas de verdad: estudio con licencia y nada de sol ni piscina las primeras semanas.</p>
         </article>
+
+        <article class="card rockola reveal" id="songCard">
+          <header class="card-head">
+            <h3>Rockola de Nubi 🎸</h3>
+            <p class="muted" id="songWhy">Rock para el clima de hoy</p>
+          </header>
+          <div class="song" id="songBody">
+            <div class="vinyl" aria-hidden="true"><span></span></div>
+            <div class="song-info">
+              <p class="song-title" id="songTitle">—</p>
+              <p class="song-artist" id="songArtist"></p>
+            </div>
+          </div>
+          <div class="row-btns">
+            <a class="btn-ghost" id="songSpotify" href="https://open.spotify.com/" target="_blank" rel="noopener">🎧 Spotify</a>
+            <a class="btn-ghost" id="songYoutube" href="https://www.youtube.com/" target="_blank" rel="noopener">▶ YouTube</a>
+            <button class="btn-rock btn-yellow" id="songRoll" type="button"><span class="dice">🎲</span> Otra canción</button>
+            <button class="btn-ghost" type="button" data-share="song">📤 Compartir</button>
+          </div>
+        </article>
+        </div>
 
         <article class="card ex reveal" id="exCard">
           <header class="card-head">
@@ -291,6 +316,23 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Cuadro motivacional al terminar de borrar al ex -->
+  <div class="modal" id="exModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="exModalTitle" aria-describedby="exModalPhrase">
+      <span class="sticker m1" aria-hidden="true">★</span>
+      <span class="sticker m2" aria-hidden="true">⚡</span>
+      <div class="modal-nubi" id="exModalNubi"></div>
+      <h2 id="exModalTitle">Modo rockstar: ON 🤘</h2>
+      <p class="modal-phrase" id="exModalPhrase"></p>
+      <div class="row-btns">
+        <button class="btn-rock btn-yellow" id="exPhraseRoll" type="button"><span class="dice">🎲</span> Otra frase</button>
+        <button class="btn-ghost" type="button" data-share="growth">📤 Compartir</button>
+        <button class="btn-ghost" id="exModalClose" type="button" data-close>Cerrar</button>
+      </div>
+    </div>
+  </div>
 
   <noscript>
     <div class="notice notice-fixed">Esta página necesita JavaScript activado para buscar ciudades y mostrar los gráficos.</div>

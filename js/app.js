@@ -192,7 +192,8 @@ const state = {
   charts: {},
   company: 'amigos', // solo | pareja | amigos
   plan: null,        // { key, item }
-  tattoo: null,      // { key, verdict, idea }
+  tattoo: null,      // { type: 'idea' | 'no', text }
+  song: null,        // { key, item }
   exDeleted: [],     // índices borrados de EX_ITEMS
 };
 
@@ -298,7 +299,8 @@ function renderAll() {
   if (!state.current) return;
   renderCurrent();
   renderPlan(false);
-  renderTattoo(false);
+  renderTattoo();
+  renderSong(false);
   renderExWhy();
   renderInsights();
   renderDays();
@@ -551,25 +553,24 @@ function initPlan() {
 }
 
 /* ---------- Tattoo check ---------- */
-// Número "aleatorio" fijo para un texto: la misma ciudad el mismo día da el mismo veredicto
-function seeded(text) {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return ((h >>> 0) % 10000) / 10000;
-}
+// "No te tatúes" es una de las opciones de los dados: sale más seguido si el clima no ayuda
+const NO_TATTOO = [
+  'Hoy no te tatúes 🙅 Los dados dicen que guardes tu piel para otro día.',
+  'Nop, hoy no hay tinta 🙅‍♀️ Vuelve a intentarlo mañana.',
+  'Los dados se pusieron serios: hoy no 🔮 El universo tiene otros planes.',
+];
 
-function tattooVerdict(place, current, daily) {
+// Consejo según el clima real (UV, calor y tormentas son enemigos de un tatuaje fresco)
+function tattooWeather(current, daily) {
   const t = current.temperature_2m;
   const uv = orZero(daily.uv_index_max[0]);
   const w = weatherInfo(current.weather_code, current.is_day);
-  const day = current.time.slice(0, 10);
-  if (uv >= 8) return { ok: false, reason: `El índice UV está en ${Math.round(uv)}: el sol es el peor enemigo de un tatuaje fresco ☀️🙅` };
-  if (t >= 30) return { ok: false, reason: `Hace ${fmtT(t)}: el sudor y la piscina no son amigos de la tinta nueva 💦` };
-  if (w.mood === 'stormy') return { ok: false, reason: 'Hay tormenta ⛈️ y Nubi no quiere que salgas de casa hoy.' };
-  if (seeded(`${day}|${place.id}`) < 0.18) return { ok: false, reason: 'El clima está bien, pero Nubi tiene un mal presentimiento 🔮 Mejor otro día.' };
-  if (w.mood === 'rainy') return { ok: true, reason: 'Llueve: perfecto para quedarte en casa cuidando tu tattoo lejos del sol 🌧️' };
-  if (t <= 15) return { ok: true, reason: `Hace ${fmtT(t)}: con ropa abrigada el tattoo queda protegido 🧥` };
-  return { ok: true, reason: 'El clima está tranqui y el universo dice que sí ✨' };
+  if (uv >= 8) return { bad: true, tip: `UV en ${Math.round(uv)}: si te tatúas, cero sol en la tinta nueva ☀️` };
+  if (t >= 30) return { bad: true, tip: `Hace ${fmtT(t)}: el sudor y la piscina no son amigos de un tattoo fresco 💦` };
+  if (w.mood === 'stormy') return { bad: true, tip: 'Hay tormenta ⛈️: mejor no salgas al estudio hoy.' };
+  if (w.mood === 'rainy') return { bad: false, tip: 'Llueve: día perfecto para cuidar un tattoo en casa, lejos del sol 🌧️' };
+  if (t <= 15) return { bad: false, tip: `Hace ${fmtT(t)}: con ropa abrigada el tattoo queda protegido 🧥` };
+  return { bad: false, tip: 'El clima está tranqui: buen día para tinta nueva ✨' };
 }
 
 function randomFrom(list, avoid) {
@@ -577,30 +578,42 @@ function randomFrom(list, avoid) {
   return options[Math.floor(Math.random() * options.length)];
 }
 
-function renderTattoo(newIdea) {
+// Actualiza el consejo del clima (se llama al cambiar de ciudad)
+function renderTattoo() {
   if (!state.current) return;
   const { place, data } = state.current;
-  const v = tattooVerdict(place, data.current, data.daily);
-  const key = `${place.id}|${data.current.time.slice(0, 10)}`;
-  const changed = !state.tattoo || state.tattoo.key !== key;
-  const idea = changed || newIdea ? randomFrom(TATTOOS, state.tattoo && state.tattoo.idea) : state.tattoo.idea;
-  state.tattoo = { key, verdict: v, idea };
+  const w = tattooWeather(data.current, data.daily);
+  $('#tattooTip').textContent = `Consejo de Nubi en ${place.name}: ${w.tip}`;
+}
 
-  $('#tattooVerdict').classList.toggle('is-no', !v.ok);
-  $('#tattooStamp').textContent = v.ok ? '¡SÍ, TATÚATE! 🖋️' : 'NO, NO TE TATÚES 🙅';
-  $('#tattooText').textContent = `Hoy en ${place.name}: ${v.reason}`;
-  $('#tattooIdeaLabel').textContent = v.ok ? 'Tu tattoo random de hoy:' : 'Guarda esta idea para otro día:';
-  $('#tattooIdea').textContent = idea;
+function rollTattoo() {
+  const { data } = state.current;
+  const w = tattooWeather(data.current, data.daily);
+  const prev = state.tattoo ? state.tattoo.text : null;
+  const isNo = Math.random() < (w.bad ? 0.45 : 0.15);
+  const text = isNo ? randomFrom(NO_TATTOO, prev) : randomFrom(TATTOOS, prev);
+  state.tattoo = { type: isNo ? 'no' : 'idea', text };
 
-  if (changed) restartAnim($('#tattooStamp'), 'stamp-anim');
-  if (changed || newIdea) restartAnim($('#tattooIdea'), 'idea-anim');
+  $('#tattooVerdict').classList.toggle('is-no', isNo);
+  $('#tattooText').textContent = isNo ? 'Los dados hablaron…' : '¡Los dados hablaron! Tu tattoo de hoy:';
+  $('#tattooIdeaLabel').textContent = isNo ? 'Resultado:' : 'Idea random:';
+  $('#tattooIdea').textContent = text;
+  $('#tattooResult').hidden = false;
+  $('#tattooRoll').lastChild.textContent = ' Lanzar otra vez';
+  restartAnim($('#tattooIdea'), 'idea-anim');
+  if (!isNo) burst($('#tattooIdea'), ['🖋️', '🤘', '✨'], 6);
 }
 
 function initTattoo() {
   $('#tattooRoll').addEventListener('click', () => {
     if (!state.current) { toast('Primero busca una ciudad 🔍'); return; }
-    restartAnim($('#tattooRoll .dice'), 'rolling');
-    renderTattoo(true);
+    const btn = $('#tattooRoll');
+    restartAnim(btn.querySelector('.dice'), 'rolling');
+    btn.disabled = true;
+    $('#tattooText').textContent = '🎲 Rodando los dados…';
+    $('#tattooResult').hidden = true;
+    // Un poquito de suspenso antes de revelar
+    setTimeout(() => { rollTattoo(); btn.disabled = false; }, reduceMotion ? 0 : 650);
   });
 }
 
@@ -692,11 +705,132 @@ function exFinished() {
   burst($('#exCard'), ['🤘', '💖', '✨', '⚡', '🎉'], 22);
   celebrate();
   $('#nubiBubble').textContent = `¡Lo lograste! ${exName() === 'tu ex' ? 'Tu ex' : exName()} ya es historia 🤘✨`;
-  toast('¡Ex eliminado con éxito! 🗑️💖');
+  // El cuadro motivacional aparece justo después de la celebración
+  setTimeout(openGrowthModal, reduceMotion ? 0 : 700);
+}
+
+/* ---------- Cuadro motivacional (crecimiento personal) ---------- */
+const GROWTH_PHRASES = [
+  '¡Perfecto! Estás list@ para tu crecimiento personal 🌱🤘',
+  'Tu único ex importante ahora es tu yo de ayer. Hoy subes de nivel ⚡',
+  'Respira, suelta y sube el volumen: este es tu solo de guitarra 🎸',
+  'No fue una pérdida: fue espacio libre para cosas más bonitas ✨',
+  'Las rockstars no miran atrás, miran al público 🤘',
+  'Hoy toca autocuidado, buena música y cero mensajes a medianoche 🌙',
+  'Eres el headliner de tu propia vida. Que empiece el show 🎤',
+  'Tranqui: lo que se fue no era tu canción 🎶',
+  'Modo glow up activado. Nivel de brillo: legendario 💖',
+  'Un café, tus audífonos y a conquistar el día ☕🎧',
+  'El corazón sana más rápido con buena música. Dale play 🔊',
+  'Libre, tranqui y con actitud: así se ve el crecimiento 🌱⚡',
+];
+let lastFocus = null;
+
+function setGrowthPhrase(first) {
+  const el = $('#exModalPhrase');
+  el.textContent = first ? GROWTH_PHRASES[0] : randomFrom(GROWTH_PHRASES, el.textContent);
+  restartAnim(el, 'idea-anim');
+}
+
+function openGrowthModal() {
+  const modal = $('#exModal');
+  lastFocus = document.activeElement;
+  setGrowthPhrase(true);
+  modal.hidden = false;
+  document.body.classList.add('modal-open');
+  $('#exModalClose').focus();
+  burst($('#exModalNubi'), ['🤘', '🌱', '✨', '💖'], 14);
+}
+
+function closeGrowthModal() {
+  $('#exModal').hidden = true;
+  document.body.classList.remove('modal-open');
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+
+function initGrowthModal() {
+  // Copia de Nubi (con gafas de sol) para el cuadro, sin ids duplicados
+  const mini = $('#nubi').cloneNode(true);
+  mini.removeAttribute('id');
+  mini.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+  mini.setAttribute('data-mood', 'sunny');
+  mini.setAttribute('aria-hidden', 'true');
+  mini.classList.add('nubi-mini');
+  $('#exModalNubi').appendChild(mini);
+
+  document.querySelectorAll('#exModal [data-close]').forEach((el) => el.addEventListener('click', closeGrowthModal));
+  $('#exPhraseRoll').addEventListener('click', () => {
+    restartAnim($('#exPhraseRoll .dice'), 'rolling');
+    setGrowthPhrase(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('#exModal').hidden) closeGrowthModal();
+  });
+}
+
+/* ---------- Rockola: canciones de rock según el clima ---------- */
+// [canción, banda]
+const SONGS = {
+  lluvia: [
+    ['November Rain', "Guns N' Roses"], ['Riders on the Storm', 'The Doors'],
+    ['Have You Ever Seen the Rain', 'Creedence Clearwater Revival'], ['Purple Rain', 'Prince'],
+    ['Persiana americana', 'Soda Stereo'], ['Lamento boliviano', 'Enanitos Verdes'],
+  ],
+  frio: [
+    ['Wish You Were Here', 'Pink Floyd'], ['Black', 'Pearl Jam'],
+    ['Entre dos tierras', 'Héroes del Silencio'], ['The Unforgiven', 'Metallica'],
+    ['Afuera', 'Caifanes'], ['Héroe de leyenda', 'Héroes del Silencio'],
+  ],
+  calor: [
+    ['Highway to Hell', 'AC/DC'], ['Here Comes the Sun', 'The Beatles'],
+    ['Summer of \'69', 'Bryan Adams'], ["Sweet Child O' Mine", "Guns N' Roses"],
+    ['Tren al sur', 'Los Prisioneros'], ['Florecita rockera', 'Aterciopelados'],
+  ],
+  agradable: [
+    ["Don't Stop Believin'", 'Journey'], ['Mr. Brightside', 'The Killers'],
+    ['Seven Nation Army', 'The White Stripes'], ['De música ligera', 'Soda Stereo'],
+    ['La muralla verde', 'Enanitos Verdes'], ['Eres', 'Café Tacvba'],
+  ],
+  noche: [
+    ['Nothing Else Matters', 'Metallica'], ['Creep', 'Radiohead'],
+    ['Dream On', 'Aerosmith'], ['Paint It Black', 'The Rolling Stones'],
+    ['Labios rotos', 'Zoé'], ['Bolero falaz', 'Aterciopelados'],
+  ],
+};
+const SONG_REASONS = {
+  lluvia: 'para escuchar mientras llueve', frio: 'para el frío', calor: 'para subirle al calor',
+  agradable: 'para este clima bonito', noche: 'para la noche',
+};
+
+function renderSong(force) {
+  if (!state.current) return;
+  const { place, data } = state.current;
+  const bucket = planBucket(data.current);
+  const key = `${place.id}|${bucket}`;
+  $('#songWhy').textContent = `Rock ${SONG_REASONS[bucket]} en ${place.name} 🤘`;
+  if (!force && state.song && state.song.key === key) return;
+
+  const song = randomFrom(SONGS[bucket], state.song && state.song.item);
+  state.song = { key, item: song };
+  const query = encodeURIComponent(`${song[0]} ${song[1]}`);
+  $('#songTitle').textContent = song[0];
+  $('#songArtist').textContent = song[1];
+  $('#songSpotify').href = `https://open.spotify.com/search/${query}`;
+  $('#songYoutube').href = `https://www.youtube.com/results?search_query=${query}`;
+  restartAnim($('#songBody'), 'plan-anim');
+}
+
+function initSongs() {
+  $('#songRoll').addEventListener('click', () => {
+    if (!state.current) { toast('Primero busca una ciudad 🔍'); return; }
+    restartAnim($('#songRoll .dice'), 'rolling');
+    renderSong(true);
+  });
 }
 
 function initEx() {
   renderEx();
+  initGrowthModal();
   $('#exName').addEventListener('input', () => { updateExMeter(); renderExWhy(); });
   $('#exAll').addEventListener('click', () => {
     const items = document.querySelectorAll('#exList li');
@@ -725,10 +859,17 @@ function shareMessage(kind) {
     const p = state.plan.item;
     return `Nubi dice que hoy en ${city} el plan es: ${p[0]} ${p[1]} 🤘 ¿Y tú qué plan tienes?`;
   }
-  if (kind === 'tattoo' && state.tattoo) {
-    return state.tattoo.verdict.ok
-      ? `Según Nubi, hoy en ${city} SÍ es día de tatuarse… y me tocó: "${state.tattoo.idea}" 😂🖋️ ¿Qué te toca a ti?`
-      : `Según Nubi, hoy en ${city} NO es día de tatuarse 🙅‍♀️🖋️ ¿Y en tu ciudad?`;
+  if (kind === 'tattoo') {
+    if (!state.tattoo) return 'Tattoo check en Nubi Clima: solo para rockstars 🤘🖋️ ¿Te atreves a lanzar los dados?';
+    return state.tattoo.type === 'idea'
+      ? `Lancé los dados en Nubi Clima y mi tattoo de hoy es: "${state.tattoo.text}" 😂🖋️ ¿Qué te sale a ti?`
+      : 'Los dados de Nubi dicen que hoy NO me tatúe 🙅‍♀️🖋️ ¿Y a ti qué te sale?';
+  }
+  if (kind === 'song' && state.song) {
+    return `Nubi me recomendó "${state.song.item[0]}" de ${state.song.item[1]} para el clima de hoy en ${city} 🎸🤘`;
+  }
+  if (kind === 'growth') {
+    return `Borré a mi ex al 100% y Nubi me dijo: "${$('#exModalPhrase').textContent}" 🤘✨`;
   }
   if (kind === 'ex') {
     // Nunca incluimos el nombre del ex en lo que se comparte
@@ -1092,6 +1233,7 @@ function init() {
   initSearch();
   initPlan();
   initTattoo();
+  initSongs();
   initEx();
   initShare();
   initReveal();

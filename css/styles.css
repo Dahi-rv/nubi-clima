@@ -411,9 +411,78 @@ input { font: inherit; }
   padding: 6px 14px; border: 4px solid currentColor; border-radius: 12px; max-width: 100%;
   transform: rotate(-4deg); color: var(--mint); background: var(--surface);
 }
-.verdict.is-no .stamp { color: var(--pink); }
-.stamp.stamp-anim { animation: stamp .45s cubic-bezier(.2, 1.4, .4, 1); }
-@keyframes stamp { from { opacity: 0; transform: scale(2.2) rotate(-20deg); } }
+.stamp { color: var(--pink); animation: stamp-wiggle 3s ease-in-out infinite; }
+@keyframes stamp-wiggle { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(-1deg) scale(1.03); } }
+.tattoo-result[hidden] { display: none; }
+.verdict.is-no .tattoo-idea { background: linear-gradient(transparent 55%, rgba(255, 79, 163, .35) 55%); }
+.tattoo-tip {
+  margin-top: 14px; padding-top: 10px; border-top: 2px dashed var(--line);
+  font-size: .86rem; font-weight: 700; color: var(--muted);
+}
+.tattoo-tip:empty { display: none; }
+#tattooRoll:disabled { opacity: .8; cursor: wait; }
+
+/* Columnas apiladas (tattoo + rockola) */
+.stack { display: grid; gap: 22px; align-content: start; min-width: 0; }
+
+/* Rockola */
+.rockola {
+  background: var(--surface);
+  background:
+    radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--lav) 22%, transparent), transparent 50%),
+    var(--surface);
+}
+.song {
+  display: flex; align-items: center; gap: 18px; padding: 16px; border-radius: 18px;
+  background: var(--surface-2); border: 2.5px dashed var(--muted);
+}
+.song.plan-anim { animation: plan-pop .5s cubic-bezier(.2, 1.4, .4, 1); }
+.vinyl {
+  position: relative; flex-shrink: 0; width: 86px; height: 86px; border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle, #1d1126 0 2px, #2c1d3a 2px 4px);
+  border: 2.5px solid var(--card-border); box-shadow: var(--hard-sm);
+  animation: spin 3.5s linear infinite;
+}
+.vinyl span {
+  position: absolute; inset: 30%; border-radius: 50%; background: var(--pink);
+  border: 2px solid #1d1126;
+}
+.vinyl span::after {
+  content: ''; position: absolute; inset: 40%; border-radius: 50%; background: #1d1126;
+}
+.vinyl::after {
+  content: '★'; position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+  color: var(--butter); font-size: .7rem;
+}
+.song-title { font-family: var(--font-display); font-size: 1.2rem; line-height: 1.2; }
+.song-artist { font-family: var(--font-marker); font-size: 1.1rem; color: var(--pink); margin-top: 4px; }
+a.btn-rock, a.btn-ghost { text-decoration: none; }
+
+/* Cuadro motivacional */
+.modal { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; }
+.modal[hidden] { display: none; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(17, 10, 23, .65); backdrop-filter: blur(3px); }
+.modal-card {
+  position: relative; width: min(440px, 100%); max-height: calc(100vh - 32px); overflow: auto;
+  text-align: center; padding: 26px 22px 22px; border-radius: 26px;
+  background: var(--surface);
+  background:
+    radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--pink) 26%, transparent), transparent 50%),
+    radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--butter) 26%, transparent), transparent 50%),
+    var(--surface);
+  border: 3px solid var(--card-border); box-shadow: 8px 8px 0 var(--pink);
+  animation: modal-in .5s cubic-bezier(.2, 1.4, .4, 1);
+}
+@keyframes modal-in { from { opacity: 0; transform: translateY(30px) scale(.9) rotate(-2deg); } }
+.modal-nubi .nubi-mini { width: 150px; }
+.modal-card h2 { font-size: 1.8rem; margin-top: 4px; text-shadow: 3px 3px 0 var(--pink); }
+.modal-phrase { font-family: var(--font-marker); font-size: 1.3rem; line-height: 1.4; margin-top: 10px; }
+.modal-phrase.idea-anim { animation: plan-pop .45s ease; }
+.modal-card .row-btns { justify-content: center; }
+.m1 { top: 14px; left: 18px; color: var(--pink); --r: -12deg; }
+.m2 { top: 20px; right: 20px; color: var(--butter); --r: 14deg; -webkit-text-stroke: 1.5px var(--stroke); }
+body.modal-open { overflow: hidden; }
 .verdict-text { font-weight: 800; margin-top: 12px; line-height: 1.45; }
 .idea-label { margin-top: 12px; font-size: .8rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
 .tattoo-idea {
@@ -596,6 +665,15 @@ input { font: inherit; }
 
   .stamp { font-size: .95rem; padding: 5px 10px; border-width: 3px; }
   .verdict { padding: 14px; }
+  .stack { gap: 18px; }
+  .song { gap: 14px; padding: 12px; }
+  .vinyl { width: 64px; height: 64px; }
+  .song-title { font-size: 1rem; }
+  .song-artist { font-size: .95rem; }
+  .modal-card { padding: 22px 16px 18px; }
+  .modal-nubi .nubi-mini { width: 120px; }
+  .modal-card h2 { font-size: 1.45rem; }
+  .modal-phrase { font-size: 1.1rem; }
   .tattoo-idea { font-size: 1.15rem; }
   .ex-list li { font-size: .86rem; }
 
