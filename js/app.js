@@ -336,7 +336,33 @@ function renderCharts() {
 }
 
 /* ---------- Comparación de ciudades ---------- */
+function isInCompare(place) {
+  return state.compare.some((x) => x.place.id === place.id);
+}
+
+// El botón muestra si la ciudad actual ya está en la comparación
+function updateCompareButton() {
+  const btn = $('#addCompare');
+  const cur = state.current;
+  const added = !!cur && isInCompare(cur.place);
+  btn.classList.toggle('is-added', added);
+  btn.textContent = added
+    ? `✓ ${cur.place.name} está en la comparación · ver ↓`
+    : '＋ Añadir a la comparación';
+}
+
+// Lleva a la sección de comparación y la resalta para que se note el cambio
+function scrollToCompare() {
+  const card = $('#compareCard');
+  card.classList.add('in');
+  card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  card.classList.remove('flash');
+  void card.offsetWidth; // reinicia la animación
+  card.classList.add('flash');
+}
+
 function renderCompare() {
+  updateCompareButton();
   const chips = $('#compareChips');
   chips.innerHTML = '';
   state.compare.forEach((item, i) => {
@@ -357,6 +383,7 @@ function renderCompare() {
 
   const empty = state.compare.length === 0;
   $('#compareEmpty').hidden = !empty;
+  $('#compareHint').hidden = state.compare.length !== 1;
   $('#compareBox').hidden = empty;
   if (empty) { destroyChart('compare'); return; }
 
@@ -602,13 +629,18 @@ function initSearch() {
 
   $('#addCompare').addEventListener('click', () => {
     const cur = state.current;
-    if (!cur) return;
-    if (state.compare.some((x) => x.place.id === cur.place.id)) { toast('Esa ciudad ya está en la comparación 💕'); return; }
-    if (state.compare.length >= MAX_COMPARE) { toast(`Máximo ${MAX_COMPARE} ciudades 🌸`); return; }
+    if (!cur) { toast('Primero busca una ciudad 🔍'); return; }
+    if (isInCompare(cur.place)) { scrollToCompare(); return; }
+    if (state.compare.length >= MAX_COMPARE) {
+      toast(`Máximo ${MAX_COMPARE} ciudades 🌸 Quita una con la ×`);
+      scrollToCompare();
+      return;
+    }
     state.compare.push(cur);
     renderCompare();
     celebrate();
     toast(`${cur.place.name} añadida a la comparación ✨`);
+    scrollToCompare();
   });
 }
 

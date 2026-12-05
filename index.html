@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <!-- ?v= obliga a los navegadores a descargar la versión nueva tras cada actualización -->
-  <link rel="stylesheet" href="css/styles.css?v=3">
+  <link rel="stylesheet" href="css/styles.css?v=4">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
-  <script src="js/app.js?v=3" defer></script>
+  <script src="js/app.js?v=4" defer></script>
 </head>
 <body>
   <!-- Fondo decorativo -->
@@ -89,7 +89,7 @@
         <button class="chip" type="button" data-city="Bogotá">☕ Bogotá</button>
         <button class="chip" type="button" data-city="Tokio">🗼 Tokio</button>
         <button class="chip" type="button" data-city="París">🥐 París</button>
-        <button class="chip" type="button" data-city="Reikiavik">🧊 Reikiavik</button>
+        <button class="chip" type="button" data-city="Yarumal">🏔️ Yarumal</button>
         <button class="chip" type="button" data-city="Sídney">🐨 Sídney</button>
       </div>
 
@@ -170,6 +170,7 @@
         </header>
         <ul class="compare-chips" id="compareChips"></ul>
         <p class="empty" id="compareEmpty">Busca una ciudad y pulsa <b>＋ Añadir a la comparación</b> para empezar 🌷</p>
+        <p class="hint" id="compareHint" hidden>💡 Ahora busca otra ciudad arriba y añádela también para compararlas.</p>
         <div class="chart-box" id="compareBox" hidden><canvas id="compareChart" aria-label="Gráfico comparativo de ciudades"></canvas></div>
       </article>
     </main>

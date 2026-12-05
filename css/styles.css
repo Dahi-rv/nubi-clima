@@ -259,6 +259,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: transparent; color: var(--lav); font-weight: 800; transition: background .2s, transform .2s;
 }
 .add-btn:hover { background: color-mix(in srgb, var(--lav) 12%, transparent); transform: scale(1.02); }
+.add-btn.is-added { border-style: solid; border-color: var(--mint); color: var(--mint); }
+.add-btn.is-added:hover { background: color-mix(in srgb, var(--mint) 12%, transparent); }
+.hint { color: var(--muted); font-weight: 700; font-size: .9rem; margin: -4px 0 10px; }
+#compareCard { scroll-margin-top: 16px; }
+#compareCard.flash { animation: flash-card 1.2s ease; }
+@keyframes flash-card {
+  0%, 100% { box-shadow: var(--shadow); border-color: var(--line); }
+  30% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--pink) 35%, transparent), var(--shadow); border-color: var(--pink); }
+}
 
 /* Insights */
 .insights { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
