@@ -9,9 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <!-- ?v= obliga a los navegadores a descargar la versión nueva tras cada actualización -->
+  <link rel="stylesheet" href="css/styles.css?v=3">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
-  <script src="js/app.js" defer></script>
+  <script src="js/app.js?v=3" defer></script>
 </head>
 <body>
   <!-- Fondo decorativo -->
@@ -90,6 +91,11 @@
         <button class="chip" type="button" data-city="París">🥐 París</button>
         <button class="chip" type="button" data-city="Reikiavik">🧊 Reikiavik</button>
         <button class="chip" type="button" data-city="Sídney">🐨 Sídney</button>
+      </div>
+
+      <div class="notice" id="netError" role="alert" hidden>
+        <p><b>No pude conectar con el servicio del clima 🥺</b><br>Revisa tu conexión a internet o prueba con otra red (algunas redes de trabajo o escuela bloquean estas consultas).</p>
+        <button type="button" id="netRetry">Reintentar 🔄</button>
       </div>
     </section>
 
@@ -175,5 +181,21 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="notice notice-fixed">Esta página necesita JavaScript activado para buscar ciudades y mostrar los gráficos.</div>
+  </noscript>
+  <div class="notice notice-fixed" id="compatError" role="alert" hidden>
+    <b>Tu navegador no pudo ejecutar la página 😿</b><br>
+    Actualiza tu navegador o ábrela en Chrome, Edge, Firefox o Safari actualizados.
+  </div>
+  <script>
+    // Si el código principal no arrancó (navegador muy antiguo o archivo bloqueado), lo avisamos
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        if (!window.__nubiReady) document.getElementById('compatError').hidden = false;
+      }, 2500);
+    });
+  </script>
 </body>
 </html>

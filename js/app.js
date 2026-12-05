@@ -50,8 +50,8 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 const $ = (sel) => document.querySelector(sel);
 
 const storage = {
-  get(key, fallback) { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } },
-  set(key, value) { try { localStorage.setItem(key, value); } catch { /* sin almacenamiento */ } },
+  get(key, fallback) { try { var v = localStorage.getItem(key); return v === null ? fallback : v; } catch (e) { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* sin almacenamiento */ } },
 };
 
 /* ---------- Utilidades de datos ---------- */
@@ -60,11 +60,12 @@ const fmtT = (c) => `${Math.round(toUnit(c))}°`;
 const round1 = (n) => Math.round(n * 10) / 10;
 const argMax = (arr) => arr.reduce((best, v, i) => (v > arr[best] ? i : best), 0);
 const mean = (arr) => arr.reduce((s, v) => s + v, 0) / arr.length;
+const orZero = (v) => (v === null || v === undefined ? 0 : v);
 
 function weatherInfo(code, isDay = 1) {
   const w = WEATHER.find((x) => x.codes.includes(code)) ||
     { label: 'Desconocido', icon: '🌈', mood: 'cloudy', group: 'Nublado' };
-  return { ...w, icon: !isDay && w.night ? w.night : w.icon };
+  return Object.assign({}, w, { icon: !isDay && w.night ? w.night : w.icon });
 }
 
 function dayName(dateStr, index) {
@@ -74,9 +75,20 @@ function dayName(dateStr, index) {
 }
 
 /* ---------- API ---------- */
+// fetch con límite de tiempo: si la red no responde, avisamos en vez de quedarnos esperando
+async function fetchWithTimeout(url, ms = 12000) {
+  const ctrl = 'AbortController' in window ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+  try {
+    return await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 async function searchPlaces(name) {
   const url = `${API_GEO}?name=${encodeURIComponent(name)}&count=6&language=es&format=json`;
-  const res = await fetch(url);
+  const res = await fetchWithTimeout(url);
   if (!res.ok) throw new Error(`Geocoding ${res.status}`);
   const json = await res.json();
   return json.results || [];
@@ -92,7 +104,7 @@ async function getForecast(place) {
     timezone: 'auto',
     forecast_days: '7',
   });
-  const res = await fetch(`${API_FORECAST}?${params}`);
+  const res = await fetchWithTimeout(`${API_FORECAST}?${params}`);
   if (!res.ok) throw new Error(`Forecast ${res.status}`);
   return res.json();
 }
@@ -102,7 +114,7 @@ function analyze(data) {
   const d = data.daily;
   const maxs = d.temperature_2m_max;
   const mins = d.temperature_2m_min;
-  const rains = d.precipitation_probability_max.map((v) => v ?? 0);
+  const rains = d.precipitation_probability_max.map(orZero);
   const hot = argMax(maxs);
   const wet = argMax(rains);
   const groups = {};
@@ -119,8 +131,8 @@ function analyze(data) {
 
 function nubiSays(current, daily) {
   const t = current.temperature_2m;
-  const rain = daily.precipitation_probability_max[0] ?? 0;
-  const uv = daily.uv_index_max[0] ?? 0;
+  const rain = orZero(daily.precipitation_probability_max[0]);
+  const uv = orZero(daily.uv_index_max[0]);
   const tips = [];
   if (rain >= 60) tips.push('¡Lleva paraguas! ☂️ Hoy hay mucha probabilidad de lluvia.');
   else if (rain >= 30) tips.push('Quizás llueva un poquito 🌂, mejor prevenir.');
@@ -190,7 +202,7 @@ function renderDays() {
       <span class="day-name">${dayName(t, i)}</span>
       <span class="day-icon">${w.icon}</span>
       <span class="day-temps"><b>${fmtT(d.temperature_2m_max[i])}</b> / <span>${fmtT(d.temperature_2m_min[i])}</span></span>
-      <span class="day-rain">💧 ${d.precipitation_probability_max[i] ?? 0}%</span>`;
+      <span class="day-rain">💧 ${orZero(d.precipitation_probability_max[i])}%</span>`;
     list.appendChild(li);
   });
 }
@@ -211,11 +223,10 @@ function destroyChart(key) {
 function baseScales(extra = {}) {
   const muted = cssVar('--muted');
   const grid = cssVar('--line');
-  return {
+  return Object.assign({
     x: { ticks: { color: muted, maxRotation: 0, autoSkipPadding: 12 }, grid: { display: false }, border: { display: false } },
     y: { ticks: { color: muted, callback: (v) => `${v}°` }, grid: { color: grid }, border: { display: false } },
-    ...extra,
-  };
+  }, extra);
 }
 
 function softGradient(color) {
@@ -260,7 +271,7 @@ function renderCharts() {
         },
         {
           type: 'bar', label: 'Lluvia', yAxisID: 'y1',
-          data: idx.map((i) => h.precipitation_probability[i] ?? 0),
+          data: idx.map((i) => orZero(h.precipitation_probability[i])),
           backgroundColor: `${sky}88`, borderRadius: 8, barPercentage: .6,
         },
       ],
@@ -270,7 +281,7 @@ function renderCharts() {
       interaction: { mode: 'index', intersect: false },
       plugins: {
         legend: { display: false },
-        tooltip: { ...tooltip, callbacks: { label: (c) => (c.dataset.yAxisID === 'y1' ? `☔ ${c.raw}% lluvia` : `🌡️ ${c.raw}°`) } },
+        tooltip: Object.assign({}, tooltip, { callbacks: { label: (c) => (c.dataset.yAxisID === 'y1' ? `☔ ${c.raw}% lluvia` : `🌡️ ${c.raw}°`) } }),
       },
       scales: baseScales({
         y1: { position: 'right', min: 0, max: 100, grid: { display: false }, border: { display: false }, ticks: { color: cssVar('--muted'), callback: (v) => `${v}%` } },
@@ -294,7 +305,7 @@ function renderCharts() {
       maintainAspectRatio: false,
       plugins: {
         legend: { display: false },
-        tooltip: { ...tooltip, callbacks: { label: (c) => `❄️ ${Math.round(c.raw[0])}°  →  🔥 ${Math.round(c.raw[1])}°` } },
+        tooltip: Object.assign({}, tooltip, { callbacks: { label: (c) => `❄️ ${Math.round(c.raw[0])}°  →  🔥 ${Math.round(c.raw[1])}°` } }),
       },
       scales: (() => { const s = baseScales(); s.y.beginAtZero = false; s.y.grace = 2; return s; })(),
     },
@@ -318,7 +329,7 @@ function renderCharts() {
       cutout: '58%',
       plugins: {
         legend: { position: 'bottom', labels: { color: ink, usePointStyle: true, pointStyle: 'circle', padding: 16 } },
-        tooltip: { ...tooltip, callbacks: { label: (c) => `${c.label}: ${c.raw} día${c.raw === 1 ? '' : 's'}` } },
+        tooltip: Object.assign({}, tooltip, { callbacks: { label: (c) => `${c.label}: ${c.raw} día${c.raw === 1 ? '' : 's'}` } }),
       },
     },
   });
@@ -481,13 +492,49 @@ async function loadPlace(place) {
     state.current = { place, data };
     renderAll();
     celebrate();
+    hideNetError();
   } catch (err) {
     console.error(err);
-    toast('Ups, no pude traer los datos 🥺 Revisa tu conexión.');
+    showNetError(() => loadPlace(place));
     $('#nubiBubble').textContent = 'Las nubes no me respondieron… inténtalo otra vez 🥺';
   } finally {
     setLoading(false);
   }
+}
+
+/* ---------- Avisos de red ---------- */
+function showNetError(retry) {
+  const box = $('#netError');
+  box.hidden = false;
+  $('#netRetry').onclick = () => { hideNetError(); retry(); };
+}
+function hideNetError() { $('#netError').hidden = true; }
+
+// Busca una ciudad mostrando que Nubi está trabajando y avisando si la red falla
+async function searchAndLoad(query, onEmpty) {
+  setLoading(true);
+  try {
+    const results = await searchPlaces(query);
+    hideNetError();
+    if (!results.length) { setLoading(false); onEmpty(); return; }
+    await loadPlace(results[0]);
+  } catch (err) {
+    console.error(err);
+    setLoading(false);
+    $('#nubiBubble').textContent = 'Las nubes no me respondieron… inténtalo otra vez 🥺';
+    showNetError(() => searchAndLoad(query, onEmpty));
+  }
+}
+
+/* ---------- Gráficos: fuente de respaldo ---------- */
+// Si la librería no cargó desde el primer servidor (red bloqueada), la pedimos a otro
+function ensureCharts() {
+  if (window.Chart) return;
+  const s = document.createElement('script');
+  s.src = 'https://unpkg.com/chart.js@4.4.1/dist/chart.umd.js';
+  s.onload = () => { if (state.current) { renderCharts(); renderCompare(); } };
+  s.onerror = () => toast('Los gráficos no pudieron cargarse en esta red 📉');
+  document.head.appendChild(s);
 }
 
 function initSearch() {
@@ -530,32 +577,26 @@ function initSearch() {
         lastQuery = q;
         lastResults = results;
         if (input.value.trim() === q) showList(results);
-      } catch { hideList(); }
+      } catch (e) { hideList(); }
     }, 300);
   });
 
-  form.addEventListener('submit', async (e) => {
+  form.addEventListener('submit', (e) => {
     e.preventDefault();
     const q = input.value.trim();
     if (!q) return;
-    try {
-      const results = q === lastQuery ? lastResults : await searchPlaces(q);
-      if (!results.length) { toast(`No encontré "${q}" 🔍`); return; }
-      pick(results[0]);
-    } catch {
-      toast('No pude buscar la ciudad 🥺');
-    }
+    input.blur(); // cierra el teclado en el celular
+    if (q === lastQuery && lastResults.length) { pick(lastResults[0]); return; }
+    hideList();
+    searchAndLoad(q, () => toast(`No encontré "${q}" 🔍`));
   });
 
   input.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideList(); });
   document.addEventListener('click', (e) => { if (!form.contains(e.target)) hideList(); });
 
   document.querySelectorAll('.chip[data-city]').forEach((chip) => {
-    chip.addEventListener('click', async () => {
-      try {
-        const results = await searchPlaces(chip.dataset.city);
-        if (results.length) loadPlace(results[0]);
-      } catch { toast('No pude buscar la ciudad 🥺'); }
+    chip.addEventListener('click', () => {
+      searchAndLoad(chip.dataset.city, () => toast(`No encontré "${chip.dataset.city}" 🔍`));
     });
   });
 
@@ -578,7 +619,9 @@ function init() {
   initSearch();
   initReveal();
   initClickHearts();
+  ensureCharts();
   loadPlace(DEFAULT_PLACE);
+  window.__nubiReady = true;
 }
 
 document.addEventListener('DOMContentLoaded', init);
