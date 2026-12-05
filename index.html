@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nubi Clima · Dahi-rv</title>
+  <meta name="description" content="Proyecto de datos de Dahi-rv: explora el clima de cualquier ciudad con gráficos interactivos y datos en vivo de Open-Meteo.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <!-- Fondo decorativo -->
+  <div class="bg-blobs" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
+  </div>
+
+  <div class="wrap">
+    <header class="topbar">
+      <a class="logo" href="#" aria-label="Inicio">✿ Dahi-rv</a>
+      <div class="actions">
+        <button class="pill-btn" id="unitBtn" type="button" aria-label="Cambiar unidad de temperatura">°C</button>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Cambiar tema">🌙</button>
+        <a class="icon-btn" href="https://github.com/Dahi-rv" target="_blank" rel="noopener" aria-label="GitHub de Dahi-rv">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
+        </a>
+      </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+      <p class="kicker">✨ Proyecto de datos · Clima en vivo ✨</p>
+      <h1 class="title" aria-label="Dahi-rv">
+        <span class="wave" style="--i:0">D</span><span class="wave" style="--i:1">a</span><span class="wave" style="--i:2">h</span><span class="wave" style="--i:3">i</span><span class="wave" style="--i:4">-</span><span class="wave" style="--i:5">r</span><span class="wave" style="--i:6">v</span>
+      </h1>
+      <p class="subtitle">Bienvenid@ a <b>Nubi Clima</b>, mi laboratorio de datos. Busca cualquier ciudad del mundo y Nubi te cuenta qué dicen los datos 💌</p>
+
+      <div class="hero-stage">
+        <svg class="nubi" id="nubi" data-mood="sunny" viewBox="0 0 220 200" role="img" aria-label="Nubi, la nube mascota">
+          <g class="fx fx-sun">
+            <g class="rays" stroke="var(--butter)" stroke-width="6" stroke-linecap="round">
+              <line x1="196" y1="50" x2="204" y2="50"/><line x1="185.5" y1="75.5" x2="191.1" y2="81.1"/>
+              <line x1="134.5" y1="75.5" x2="128.9" y2="81.1"/><line x1="124" y1="50" x2="116" y2="50"/>
+              <line x1="134.5" y1="24.5" x2="128.9" y2="18.9"/><line x1="160" y1="14" x2="160" y2="6"/>
+              <line x1="185.5" y1="24.5" x2="191.1" y2="18.9"/><line x1="160" y1="86" x2="160" y2="94"/>
+            </g>
+            <circle cx="160" cy="50" r="28" fill="var(--butter)"/>
+          </g>
+          <g class="fx fx-bolt"><polygon points="150,140 132,175 146,175 136,198 166,160 151,160 162,140" fill="var(--butter)"/></g>
+          <g class="body">
+            <g fill="var(--cloud)" stroke="var(--line)" stroke-width="3">
+              <circle cx="70" cy="105" r="38"/><circle cx="115" cy="85" r="48"/><circle cx="158" cy="108" r="34"/>
+            </g>
+            <rect x="42" y="100" width="148" height="50" rx="25" fill="var(--cloud)"/>
+            <g class="eyes" fill="var(--face)">
+              <ellipse cx="95" cy="112" rx="6" ry="8"/><ellipse cx="135" cy="112" rx="6" ry="8"/>
+              <circle cx="97" cy="109" r="2" fill="#fff"/><circle cx="137" cy="109" r="2" fill="#fff"/>
+            </g>
+            <circle cx="80" cy="128" r="8" fill="var(--pink)" opacity=".45"/>
+            <circle cx="150" cy="128" r="8" fill="var(--pink)" opacity=".45"/>
+            <path class="mouth" id="nubiMouth" d="M107 126 q8 9 16 0" stroke="var(--face)" stroke-width="4" fill="none" stroke-linecap="round"/>
+          </g>
+          <g class="fx fx-rain" stroke="var(--sky)" stroke-width="5" stroke-linecap="round">
+            <line class="drop" x1="72" y1="160" x2="68" y2="172"/><line class="drop" x1="98" y1="160" x2="94" y2="172"/>
+            <line class="drop" x1="124" y1="160" x2="120" y2="172"/><line class="drop" x1="150" y1="160" x2="146" y2="172"/>
+            <line class="drop" x1="176" y1="160" x2="172" y2="172"/>
+          </g>
+          <g class="fx fx-snow" fill="var(--sky)">
+            <circle class="flake" cx="72" cy="165" r="5"/><circle class="flake" cx="104" cy="165" r="4"/>
+            <circle class="flake" cx="134" cy="165" r="5"/><circle class="flake" cx="164" cy="165" r="4"/>
+          </g>
+        </svg>
+        <p class="bubble" id="nubiBubble" aria-live="polite">¡Hola! Soy Nubi ☁️ Estoy buscando datos para ti…</p>
+      </div>
+
+      <form class="search" id="searchForm" autocomplete="off" role="search">
+        <label class="sr-only" for="cityInput">Buscar ciudad</label>
+        <input id="cityInput" type="search" placeholder="Escribe una ciudad… ej. Tokio" aria-autocomplete="list" aria-controls="suggestions">
+        <button type="submit">Buscar 🔍</button>
+        <ul class="suggestions" id="suggestions" role="listbox" hidden></ul>
+      </form>
+      <div class="chips" id="quickChips">
+        <button class="chip" type="button" data-city="Medellín">🌺 Medellín</button>
+        <button class="chip" type="button" data-city="Bogotá">☕ Bogotá</button>
+        <button class="chip" type="button" data-city="Tokio">🗼 Tokio</button>
+        <button class="chip" type="button" data-city="París">🥐 París</button>
+        <button class="chip" type="button" data-city="Reikiavik">🧊 Reikiavik</button>
+        <button class="chip" type="button" data-city="Sídney">🐨 Sídney</button>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <main id="dashboard" class="dashboard">
+      <div class="grid-2">
+        <article class="card current reveal">
+          <div class="current-head">
+            <div>
+              <h2 id="placeName">—</h2>
+              <p class="muted" id="placeMeta">&nbsp;</p>
+            </div>
+            <span class="time-badge">🕒 <span id="localTime">--:--</span></span>
+          </div>
+          <div class="current-main">
+            <span class="cur-icon" id="curIcon">☁️</span>
+            <div>
+              <p class="cur-temp" id="curTemp">--°</p>
+              <p class="cur-desc" id="curDesc">Cargando…</p>
+            </div>
+          </div>
+          <ul class="stats">
+            <li><span>🌡️ Sensación</span><b id="curFeels">--°</b></li>
+            <li><span>💧 Humedad</span><b id="curHum">--%</b></li>
+            <li><span>🍃 Viento</span><b id="curWind">-- km/h</b></li>
+          </ul>
+          <button class="add-btn" id="addCompare" type="button">＋ Añadir a la comparación</button>
+        </article>
+
+        <section class="insights reveal" aria-label="Datos clave de la semana">
+          <article class="ins ins-1"><span class="ins-emoji">📊</span><p class="ins-label">Promedio de la semana</p><p class="ins-value" id="insAvg">--</p></article>
+          <article class="ins ins-2"><span class="ins-emoji">🔥</span><p class="ins-label">Día más cálido · <span id="insHotDay">--</span></p><p class="ins-value" id="insHot">--</p></article>
+          <article class="ins ins-3"><span class="ins-emoji">☔</span><p class="ins-label">Día más lluvioso · <span id="insWetDay">--</span></p><p class="ins-value" id="insWet">--</p></article>
+          <article class="ins ins-4"><span class="ins-emoji">🎢</span><p class="ins-label">Amplitud térmica</p><p class="ins-value" id="insAmp">--</p></article>
+        </section>
+      </div>
+
+      <article class="card reveal">
+        <header class="card-head">
+          <h3>Próximas 24 horas</h3>
+          <p class="muted">Temperatura <span class="dot" style="--c:var(--pink)"></span> y probabilidad de lluvia <span class="dot" style="--c:var(--sky)"></span></p>
+        </header>
+        <div class="chart-box"><canvas id="hourlyChart" aria-label="Gráfico de temperatura y lluvia por hora"></canvas></div>
+      </article>
+
+      <section class="reveal" aria-label="Pronóstico de 7 días">
+        <h3 class="section-title">Pronóstico de 7 días 🗓️</h3>
+        <ul class="days" id="days"></ul>
+      </section>
+
+      <div class="grid-2">
+        <article class="card reveal">
+          <header class="card-head">
+            <h3>Rango de temperatura</h3>
+            <p class="muted">Mínima y máxima de cada día</p>
+          </header>
+          <div class="chart-box"><canvas id="rangeChart" aria-label="Gráfico de rango de temperaturas"></canvas></div>
+        </article>
+        <article class="card reveal">
+          <header class="card-head">
+            <h3>Mezcla del clima</h3>
+            <p class="muted">¿Cómo se reparte la semana?</p>
+          </header>
+          <div class="chart-box"><canvas id="mixChart" aria-label="Gráfico de tipos de clima en la semana"></canvas></div>
+        </article>
+      </div>
+
+      <article class="card reveal" id="compareCard">
+        <header class="card-head">
+          <h3>Compara ciudades 💞</h3>
+          <p class="muted">Temperatura máxima diaria · hasta 4 ciudades</p>
+        </header>
+        <ul class="compare-chips" id="compareChips"></ul>
+        <p class="empty" id="compareEmpty">Busca una ciudad y pulsa <b>＋ Añadir a la comparación</b> para empezar 🌷</p>
+        <div class="chart-box" id="compareBox" hidden><canvas id="compareChart" aria-label="Gráfico comparativo de ciudades"></canvas></div>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <p>Hecho con 💖 por <b>Dahi-rv</b> · HTML, CSS, JavaScript y Chart.js</p>
+      <p class="muted">Datos del clima: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0)</p>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

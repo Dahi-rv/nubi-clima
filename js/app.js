@@ -1,0 +1,584 @@
+/* =========================================================
+   Nubi Clima · Dahi-rv
+   Proyecto de datos: consume la API pública de Open-Meteo,
+   procesa los datos y los visualiza con Chart.js.
+   ========================================================= */
+'use strict';
+
+/* ---------- Configuración ---------- */
+const API_GEO = 'https://geocoding-api.open-meteo.com/v1/search';
+const API_FORECAST = 'https://api.open-meteo.com/v1/forecast';
+const MAX_COMPARE = 4;
+const SERIES_COLORS = ['#ff7eb6', '#9d8cff', '#3fcfa5', '#ffb84d'];
+const DEFAULT_PLACE = {
+  id: 3674962, name: 'Medellín', admin1: 'Antioquia', country: 'Colombia',
+  latitude: 6.25184, longitude: -75.56359,
+};
+
+// Códigos de clima WMO → etiqueta, emoji y "estado de ánimo" de Nubi
+const WEATHER = [
+  { codes: [0], label: 'Despejado', icon: '☀️', night: '🌙', mood: 'sunny', group: 'Soleado' },
+  { codes: [1], label: 'Mayormente despejado', icon: '🌤️', night: '🌙', mood: 'sunny', group: 'Soleado' },
+  { codes: [2], label: 'Parcialmente nublado', icon: '⛅', mood: 'cloudy', group: 'Nublado' },
+  { codes: [3], label: 'Nublado', icon: '☁️', mood: 'cloudy', group: 'Nublado' },
+  { codes: [45, 48], label: 'Neblina', icon: '🌫️', mood: 'cloudy', group: 'Nublado' },
+  { codes: [51, 53, 55, 56, 57], label: 'Llovizna', icon: '🌦️', mood: 'rainy', group: 'Lluvia' },
+  { codes: [61, 63, 65, 66, 67], label: 'Lluvia', icon: '🌧️', mood: 'rainy', group: 'Lluvia' },
+  { codes: [80, 81, 82], label: 'Chubascos', icon: '🌦️', mood: 'rainy', group: 'Lluvia' },
+  { codes: [71, 73, 75, 77], label: 'Nieve', icon: '❄️', mood: 'snowy', group: 'Nieve' },
+  { codes: [85, 86], label: 'Chubascos de nieve', icon: '🌨️', mood: 'snowy', group: 'Nieve' },
+  { codes: [95, 96, 99], label: 'Tormenta', icon: '⛈️', mood: 'stormy', group: 'Tormenta' },
+];
+const GROUP_COLORS = { Soleado: '#ffc94d', Nublado: '#9d8cff', Lluvia: '#6cc7ff', Nieve: '#a8e6ff', Tormenta: '#ff7eb6' };
+const MOUTHS = {
+  sunny: 'M107 126 q8 9 16 0',
+  cloudy: 'M108 128 q7 4 14 0',
+  rainy: 'M108 131 q7 -6 14 0',
+  snowy: 'M107 126 q8 9 16 0',
+  stormy: 'M111 128 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0',
+};
+
+/* ---------- Estado ---------- */
+const state = {
+  unit: 'C',
+  current: null,   // { place, data }
+  compare: [],     // [{ place, data }]
+  charts: {},
+};
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (sel) => document.querySelector(sel);
+
+const storage = {
+  get(key, fallback) { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch { /* sin almacenamiento */ } },
+};
+
+/* ---------- Utilidades de datos ---------- */
+const toUnit = (c) => (state.unit === 'F' ? c * 9 / 5 + 32 : c);
+const fmtT = (c) => `${Math.round(toUnit(c))}°`;
+const round1 = (n) => Math.round(n * 10) / 10;
+const argMax = (arr) => arr.reduce((best, v, i) => (v > arr[best] ? i : best), 0);
+const mean = (arr) => arr.reduce((s, v) => s + v, 0) / arr.length;
+
+function weatherInfo(code, isDay = 1) {
+  const w = WEATHER.find((x) => x.codes.includes(code)) ||
+    { label: 'Desconocido', icon: '🌈', mood: 'cloudy', group: 'Nublado' };
+  return { ...w, icon: !isDay && w.night ? w.night : w.icon };
+}
+
+function dayName(dateStr, index) {
+  if (index === 0) return 'Hoy';
+  if (index === 1) return 'Mañana';
+  return new Date(`${dateStr}T12:00:00`).toLocaleDateString('es', { weekday: 'short', day: 'numeric' });
+}
+
+/* ---------- API ---------- */
+async function searchPlaces(name) {
+  const url = `${API_GEO}?name=${encodeURIComponent(name)}&count=6&language=es&format=json`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Geocoding ${res.status}`);
+  const json = await res.json();
+  return json.results || [];
+}
+
+async function getForecast(place) {
+  const params = new URLSearchParams({
+    latitude: place.latitude,
+    longitude: place.longitude,
+    current: 'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m',
+    hourly: 'temperature_2m,precipitation_probability',
+    daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max',
+    timezone: 'auto',
+    forecast_days: '7',
+  });
+  const res = await fetch(`${API_FORECAST}?${params}`);
+  if (!res.ok) throw new Error(`Forecast ${res.status}`);
+  return res.json();
+}
+
+/* ---------- Análisis: los "insights" de la semana ---------- */
+function analyze(data) {
+  const d = data.daily;
+  const maxs = d.temperature_2m_max;
+  const mins = d.temperature_2m_min;
+  const rains = d.precipitation_probability_max.map((v) => v ?? 0);
+  const hot = argMax(maxs);
+  const wet = argMax(rains);
+  const groups = {};
+  d.weather_code.forEach((code) => {
+    const g = weatherInfo(code).group;
+    groups[g] = (groups[g] || 0) + 1;
+  });
+  return {
+    avg: mean(maxs.map((v, i) => (v + mins[i]) / 2)),
+    hot, wet, maxs, mins, rains, groups,
+    amplitude: Math.max(...maxs) - Math.min(...mins),
+  };
+}
+
+function nubiSays(current, daily) {
+  const t = current.temperature_2m;
+  const rain = daily.precipitation_probability_max[0] ?? 0;
+  const uv = daily.uv_index_max[0] ?? 0;
+  const tips = [];
+  if (rain >= 60) tips.push('¡Lleva paraguas! ☂️ Hoy hay mucha probabilidad de lluvia.');
+  else if (rain >= 30) tips.push('Quizás llueva un poquito 🌂, mejor prevenir.');
+  if (t >= 28) tips.push('¡Hace calorcito! Toma mucha agua 🧃');
+  else if (t <= 10) tips.push('Brrr… ponte tu abrigo más lindo 🧣');
+  else tips.push('Clima ideal para programar con un cafecito ☕');
+  if (uv >= 7) tips.push('UV alto: no olvides el protector solar 🧴');
+  return tips.join(' ');
+}
+
+/* ---------- Render ---------- */
+function renderAll() {
+  if (!state.current) return;
+  renderCurrent();
+  renderInsights();
+  renderDays();
+  renderCharts();
+  renderCompare();
+}
+
+function setMood(mood) {
+  const nubi = $('#nubi');
+  nubi.dataset.mood = mood;
+  $('#nubiMouth').setAttribute('d', MOUTHS[mood] || MOUTHS.sunny);
+}
+
+function renderCurrent() {
+  const { place, data } = state.current;
+  const c = data.current;
+  const w = weatherInfo(c.weather_code, c.is_day);
+  $('#placeName').textContent = place.name;
+  $('#placeMeta').textContent = [place.admin1, place.country].filter(Boolean).join(', ') || ' ';
+  $('#localTime').textContent = c.time.slice(11, 16);
+  $('#curIcon').textContent = w.icon;
+  $('#curTemp').textContent = fmtT(c.temperature_2m);
+  $('#curDesc').textContent = w.label;
+  $('#curFeels').textContent = fmtT(c.apparent_temperature);
+  $('#curHum').textContent = `${c.relative_humidity_2m}%`;
+  $('#curWind').textContent = `${Math.round(c.wind_speed_10m)} km/h`;
+  setMood(w.mood);
+  $('#nubiBubble').textContent = `${place.name}: ${nubiSays(c, data.daily)}`;
+}
+
+function renderInsights() {
+  const { data } = state.current;
+  const a = analyze(data);
+  const unitScale = state.unit === 'F' ? 9 / 5 : 1;
+  animateNumber($('#insAvg'), toUnit(a.avg), 1, '°');
+  animateNumber($('#insHot'), toUnit(a.maxs[a.hot]), 0, '°');
+  animateNumber($('#insWet'), a.rains[a.wet], 0, '%');
+  animateNumber($('#insAmp'), a.amplitude * unitScale, 1, '°');
+  $('#insHotDay').textContent = dayName(data.daily.time[a.hot], a.hot);
+  $('#insWetDay').textContent = dayName(data.daily.time[a.wet], a.wet);
+}
+
+function renderDays() {
+  const d = state.current.data.daily;
+  const list = $('#days');
+  list.innerHTML = '';
+  d.time.forEach((t, i) => {
+    const w = weatherInfo(d.weather_code[i]);
+    const li = document.createElement('li');
+    li.className = 'day';
+    li.style.setProperty('--i', i);
+    li.title = w.label;
+    li.innerHTML = `
+      <span class="day-name">${dayName(t, i)}</span>
+      <span class="day-icon">${w.icon}</span>
+      <span class="day-temps"><b>${fmtT(d.temperature_2m_max[i])}</b> / <span>${fmtT(d.temperature_2m_min[i])}</span></span>
+      <span class="day-rain">💧 ${d.precipitation_probability_max[i] ?? 0}%</span>`;
+    list.appendChild(li);
+  });
+}
+
+/* ---------- Gráficos ---------- */
+const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+function makeChart(key, canvasId, config) {
+  if (!window.Chart) return;
+  if (state.charts[key]) state.charts[key].destroy();
+  state.charts[key] = new Chart(document.getElementById(canvasId), config);
+}
+
+function destroyChart(key) {
+  if (state.charts[key]) { state.charts[key].destroy(); delete state.charts[key]; }
+}
+
+function baseScales(extra = {}) {
+  const muted = cssVar('--muted');
+  const grid = cssVar('--line');
+  return {
+    x: { ticks: { color: muted, maxRotation: 0, autoSkipPadding: 12 }, grid: { display: false }, border: { display: false } },
+    y: { ticks: { color: muted, callback: (v) => `${v}°` }, grid: { color: grid }, border: { display: false } },
+    ...extra,
+  };
+}
+
+function softGradient(color) {
+  return (ctx) => {
+    const { ctx: c, chartArea } = ctx.chart;
+    if (!chartArea) return `${color}33`;
+    const g = c.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+    g.addColorStop(0, `${color}66`);
+    g.addColorStop(1, `${color}00`);
+    return g;
+  };
+}
+
+function renderCharts() {
+  if (!window.Chart) return;
+  Chart.defaults.font.family = "'Nunito', system-ui, sans-serif";
+  Chart.defaults.font.weight = 600;
+  const ink = cssVar('--ink');
+  const surface = cssVar('--surface');
+  const pink = cssVar('--pink');
+  const sky = cssVar('--sky');
+  const tooltip = { backgroundColor: ink, titleColor: surface, bodyColor: surface, padding: 10, cornerRadius: 12, displayColors: false };
+  const { data } = state.current;
+
+  // 1) Próximas 24 horas
+  const h = data.hourly;
+  const hourKey = data.current.time.slice(0, 13);
+  let start = h.time.findIndex((t) => t.slice(0, 13) === hourKey);
+  if (start < 0) start = 0;
+  const end = Math.min(start + 24, h.time.length);
+  const idx = Array.from({ length: end - start }, (_, k) => start + k);
+
+  makeChart('hourly', 'hourlyChart', {
+    data: {
+      labels: idx.map((i) => h.time[i].slice(11, 16)),
+      datasets: [
+        {
+          type: 'line', label: 'Temperatura', yAxisID: 'y',
+          data: idx.map((i) => round1(toUnit(h.temperature_2m[i]))),
+          borderColor: pink, backgroundColor: softGradient(pink), fill: true, tension: .4,
+          borderWidth: 3, pointRadius: 0, pointHoverRadius: 7, pointHoverBackgroundColor: pink,
+        },
+        {
+          type: 'bar', label: 'Lluvia', yAxisID: 'y1',
+          data: idx.map((i) => h.precipitation_probability[i] ?? 0),
+          backgroundColor: `${sky}88`, borderRadius: 8, barPercentage: .6,
+        },
+      ],
+    },
+    options: {
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: { ...tooltip, callbacks: { label: (c) => (c.dataset.yAxisID === 'y1' ? `☔ ${c.raw}% lluvia` : `🌡️ ${c.raw}°`) } },
+      },
+      scales: baseScales({
+        y1: { position: 'right', min: 0, max: 100, grid: { display: false }, border: { display: false }, ticks: { color: cssVar('--muted'), callback: (v) => `${v}%` } },
+      }),
+    },
+  });
+
+  // 2) Rango mínimo–máximo por día (barras flotantes)
+  const d = data.daily;
+  makeChart('range', 'rangeChart', {
+    type: 'bar',
+    data: {
+      labels: d.time.map((t, i) => dayName(t, i)),
+      datasets: [{
+        data: d.time.map((_, i) => [round1(toUnit(d.temperature_2m_min[i])), round1(toUnit(d.temperature_2m_max[i]))]),
+        backgroundColor: d.time.map((_, i) => SERIES_COLORS[i % SERIES_COLORS.length]),
+        borderRadius: 999, borderSkipped: false, barPercentage: .55,
+      }],
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { ...tooltip, callbacks: { label: (c) => `❄️ ${Math.round(c.raw[0])}°  →  🔥 ${Math.round(c.raw[1])}°` } },
+      },
+      scales: (() => { const s = baseScales(); s.y.beginAtZero = false; s.y.grace = 2; return s; })(),
+    },
+  });
+
+  // 3) Mezcla del clima (dona)
+  const groups = analyze(data).groups;
+  const names = Object.keys(groups);
+  makeChart('mix', 'mixChart', {
+    type: 'doughnut',
+    data: {
+      labels: names,
+      datasets: [{
+        data: names.map((n) => groups[n]),
+        backgroundColor: names.map((n) => GROUP_COLORS[n]),
+        borderColor: surface, borderWidth: 4, hoverOffset: 14, borderRadius: 10,
+      }],
+    },
+    options: {
+      maintainAspectRatio: false,
+      cutout: '58%',
+      plugins: {
+        legend: { position: 'bottom', labels: { color: ink, usePointStyle: true, pointStyle: 'circle', padding: 16 } },
+        tooltip: { ...tooltip, callbacks: { label: (c) => `${c.label}: ${c.raw} día${c.raw === 1 ? '' : 's'}` } },
+      },
+    },
+  });
+}
+
+/* ---------- Comparación de ciudades ---------- */
+function renderCompare() {
+  const chips = $('#compareChips');
+  chips.innerHTML = '';
+  state.compare.forEach((item, i) => {
+    const li = document.createElement('li');
+    const sw = document.createElement('span');
+    sw.className = 'swatch';
+    sw.style.background = SERIES_COLORS[i];
+    const label = document.createElement('span');
+    label.textContent = `${item.place.name} · ${fmtT(mean(item.data.daily.temperature_2m_max))} prom.`;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = '×';
+    btn.setAttribute('aria-label', `Quitar ${item.place.name}`);
+    btn.addEventListener('click', () => { state.compare.splice(i, 1); renderCompare(); });
+    li.append(sw, label, btn);
+    chips.appendChild(li);
+  });
+
+  const empty = state.compare.length === 0;
+  $('#compareEmpty').hidden = !empty;
+  $('#compareBox').hidden = empty;
+  if (empty) { destroyChart('compare'); return; }
+
+  const first = state.compare[0].data.daily.time;
+  makeChart('compare', 'compareChart', {
+    type: 'line',
+    data: {
+      labels: first.map((t, i) => dayName(t, i)),
+      datasets: state.compare.map((item, i) => ({
+        label: item.place.name,
+        data: item.data.daily.temperature_2m_max.map((v) => round1(toUnit(v))),
+        borderColor: SERIES_COLORS[i], backgroundColor: SERIES_COLORS[i],
+        tension: .4, borderWidth: 3, pointRadius: 5, pointHoverRadius: 8,
+      })),
+    },
+    options: {
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { labels: { color: cssVar('--ink'), usePointStyle: true, pointStyle: 'circle' } },
+        tooltip: { backgroundColor: cssVar('--ink'), titleColor: cssVar('--surface'), bodyColor: cssVar('--surface'), padding: 10, cornerRadius: 12 },
+      },
+      scales: baseScales(),
+    },
+  });
+}
+
+/* ---------- Animaciones y detalles cute ---------- */
+function animateNumber(el, to, decimals = 0, suffix = '') {
+  const from = parseFloat(el.dataset.value || '0');
+  el.dataset.value = to;
+  if (reduceMotion) { el.textContent = to.toFixed(decimals) + suffix; return; }
+  const duration = 800;
+  const t0 = performance.now();
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / duration);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = (from + (to - from) * eased).toFixed(decimals) + suffix;
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function celebrate() {
+  const nubi = $('#nubi');
+  nubi.classList.remove('happy');
+  void nubi.getBoundingClientRect(); // reinicia la animación
+  nubi.classList.add('happy');
+}
+
+let toastTimer;
+function toast(message) {
+  const el = $('#toast');
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function setLoading(on) {
+  $('#nubi').classList.toggle('thinking', on);
+  $('#dashboard').classList.toggle('loading', on);
+  if (on) $('#nubiBubble').textContent = 'Buscando datos en las nubes… ☁️✨';
+}
+
+function initClickHearts() {
+  if (reduceMotion) return;
+  const emojis = ['💖', '✨', '🌸', '⭐', '💜', '🫧'];
+  document.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('input')) return;
+    const s = document.createElement('span');
+    s.className = 'pop';
+    s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    s.style.left = `${e.clientX}px`;
+    s.style.top = `${e.clientY}px`;
+    s.style.setProperty('--dx', `${Math.random() * 60 - 30}px`);
+    document.body.appendChild(s);
+    s.addEventListener('animationend', () => s.remove());
+  });
+}
+
+function initReveal() {
+  const items = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) { items.forEach((el) => el.classList.add('in')); return; }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+    });
+  }, { threshold: .12 });
+  items.forEach((el) => io.observe(el));
+}
+
+/* ---------- Tema y unidades ---------- */
+function currentTheme() {
+  const t = document.documentElement.dataset.theme;
+  if (t) return t;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function initTheme() {
+  const saved = storage.get('nubi-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  const btn = $('#themeBtn');
+  const paint = () => { btn.textContent = currentTheme() === 'dark' ? '☀️' : '🌙'; };
+  btn.addEventListener('click', () => {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    storage.set('nubi-theme', next);
+    paint();
+    renderCharts();
+    renderCompare();
+  });
+  paint();
+}
+
+function initUnits() {
+  state.unit = storage.get('nubi-unit', 'C') === 'F' ? 'F' : 'C';
+  const btn = $('#unitBtn');
+  btn.textContent = `°${state.unit}`;
+  btn.addEventListener('click', () => {
+    state.unit = state.unit === 'C' ? 'F' : 'C';
+    storage.set('nubi-unit', state.unit);
+    btn.textContent = `°${state.unit}`;
+    renderAll();
+  });
+}
+
+/* ---------- Búsqueda ---------- */
+async function loadPlace(place) {
+  setLoading(true);
+  try {
+    const data = await getForecast(place);
+    state.current = { place, data };
+    renderAll();
+    celebrate();
+  } catch (err) {
+    console.error(err);
+    toast('Ups, no pude traer los datos 🥺 Revisa tu conexión.');
+    $('#nubiBubble').textContent = 'Las nubes no me respondieron… inténtalo otra vez 🥺';
+  } finally {
+    setLoading(false);
+  }
+}
+
+function initSearch() {
+  const form = $('#searchForm');
+  const input = $('#cityInput');
+  const list = $('#suggestions');
+  let timer;
+  let lastQuery = '';
+  let lastResults = [];
+
+  const hideList = () => { list.hidden = true; list.innerHTML = ''; };
+  const pick = (place) => { input.value = ''; hideList(); loadPlace(place); };
+
+  const showList = (results) => {
+    list.innerHTML = '';
+    if (!results.length) { hideList(); return; }
+    results.forEach((place) => {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('role', 'option');
+      btn.textContent = place.name;
+      const small = document.createElement('small');
+      small.textContent = [place.admin1, place.country].filter(Boolean).join(', ');
+      btn.appendChild(small);
+      btn.addEventListener('click', () => pick(place));
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+    list.hidden = false;
+  };
+
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    const q = input.value.trim();
+    if (q.length < 2) { hideList(); return; }
+    timer = setTimeout(async () => {
+      try {
+        const results = await searchPlaces(q);
+        lastQuery = q;
+        lastResults = results;
+        if (input.value.trim() === q) showList(results);
+      } catch { hideList(); }
+    }, 300);
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (!q) return;
+    try {
+      const results = q === lastQuery ? lastResults : await searchPlaces(q);
+      if (!results.length) { toast(`No encontré "${q}" 🔍`); return; }
+      pick(results[0]);
+    } catch {
+      toast('No pude buscar la ciudad 🥺');
+    }
+  });
+
+  input.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideList(); });
+  document.addEventListener('click', (e) => { if (!form.contains(e.target)) hideList(); });
+
+  document.querySelectorAll('.chip[data-city]').forEach((chip) => {
+    chip.addEventListener('click', async () => {
+      try {
+        const results = await searchPlaces(chip.dataset.city);
+        if (results.length) loadPlace(results[0]);
+      } catch { toast('No pude buscar la ciudad 🥺'); }
+    });
+  });
+
+  $('#addCompare').addEventListener('click', () => {
+    const cur = state.current;
+    if (!cur) return;
+    if (state.compare.some((x) => x.place.id === cur.place.id)) { toast('Esa ciudad ya está en la comparación 💕'); return; }
+    if (state.compare.length >= MAX_COMPARE) { toast(`Máximo ${MAX_COMPARE} ciudades 🌸`); return; }
+    state.compare.push(cur);
+    renderCompare();
+    celebrate();
+    toast(`${cur.place.name} añadida a la comparación ✨`);
+  });
+}
+
+/* ---------- Inicio ---------- */
+function init() {
+  initTheme();
+  initUnits();
+  initSearch();
+  initReveal();
+  initClickHearts();
+  loadPlace(DEFAULT_PLACE);
+}
+
+document.addEventListener('DOMContentLoaded', init);
